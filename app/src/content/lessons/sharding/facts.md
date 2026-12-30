@@ -1,0 +1,25 @@
+# Sharding: range vs hash: facts
+- f1: For very large datasets or very high query throughput, having copies of the data (replication) is not enough, and the data has to be broken up into partitions. — DDIA p.213
+- f2: MongoDB, Elasticsearch and SolrCloud call a partition a shard; each record normally belongs to exactly one partition, and each partition is in effect a small database of its own. — DDIA p.213
+- f3: The main reason to partition is scalability: partitions placed on different nodes spread a large dataset over many disks and the query load over many processors. — DDIA p.214
+- f4: Scaling one database server up has hardware limits, raises the risk of a single point of failure, and costs a lot because powerful servers are much more expensive. — SDI1 p.28
+- f5: Sharding splits a large database into smaller parts called shards; every shard has the same schema, but the data on each shard is unique to it. — SDI1 p.28
+- f6: The sharding (partition) key is one or more columns that decide where data is stored; it lets queries be routed to the correct database, and a key that spreads data evenly is one of the most important criteria. — SDI1 pp.29–30
+- f7: Assigning records to nodes at random spreads the data evenly, but then a read for one item cannot know which node holds it and has to query all nodes in parallel. — DDIA p.215
+- f8: Unfair partitioning is called skew; in the extreme case all load lands on one partition so nine of ten nodes sit idle, and a partition with disproportionately high load is called a hot spot. — DDIA p.215
+- f9: Key-range partitioning gives each partition a continuous range of keys, like the volumes of a paper encyclopedia; if you know the range boundaries you can work out which partition holds a key. — DDIA p.216
+- f10: Key ranges are not necessarily evenly spaced, because data is not evenly distributed; the boundaries need to adapt to the data, and they can be set by an administrator or chosen automatically by the database. — DDIA p.216
+- f11: Keeping keys sorted inside each range partition makes range scans easy; with a timestamp key for sensor readings you can fetch, for example, all readings from one month. — DDIA p.216
+- f12: If the key is a timestamp, the partitions correspond to ranges of time, so all of today's sensor writes go to the same partition, which can be overloaded with writes while the others sit idle. — DDIA pp.216–217
+- f13: Prefixing each timestamp with the sensor name spreads the write load when many sensors are active, but fetching several sensors over a time range then needs a separate range query for each sensor. — DDIA p.217
+- f14: A good hash function turns skewed data into uniformly distributed hashes, even when the input strings are very similar, and each partition can then be assigned a range of hashes. — DDIA p.217
+- f15: Partitioning by a hash of the key loses efficient range queries: keys that were adjacent are scattered across all partitions, and in MongoDB's hash-based sharding mode any range query is sent to all partitions. — DDIA p.218
+- f16: Cassandra hashes the partition-key part of a compound primary key and uses the remaining columns to sort the data, so with a key of (user_id, update_timestamp) one user's updates in a time interval can be read sorted from a single partition. — DDIA p.218
+- f17: A request to a partitioned system has to be routed to the node responsible for it, usually by a gateway service that knows the mapping of data to partitions and nodes, which is often kept in a coordination service such as etcd or ZooKeeper. — UDS p.173
+- f18: Partitioning adds complexity: rolling up data means pulling it from several partitions and aggregating it, updating data that spans partitions atomically needs transactions, and a partition accessed much more than the others limits scaling. — UDS pp.173–174
+- f19: Once a database is sharded across servers, joins across shards are hard; a common workaround is to denormalize so that queries can run against a single table. — SDI1 p.30
+- f20: A single monolithic database can be broken into separate databases, even one per domain service (FoSA says the database can then be federated), but the data in each one should not be needed by another domain service. — FoSA pp.135, 145
+- f21: After splitting databases, a join between tables that now live in different databases moves out of the database into application code (for example a Finance service calling a Catalog service), and it is unlikely to be as fast. — BM pp.113–115
+- f22: With the tables in different databases, foreign keys no longer protect integrity across them, and a local transaction in either database no longer covers changes to both. — BM p.116
+- f23: In practice the most widely used partitioning models are hashing with a fixed number of partitions, or dynamic key-range partitioning when range queries are required. — DDIA p.226
+- f24: In DDIA's hash example the hash is the first 2 bytes of an MD5 hash (0 to 65,535), and timestamps one second apart, "2014-04-19 17:08:10" and "2014-04-19 17:08:11", hash to 7,372 and 18,805. — DDIA p.217

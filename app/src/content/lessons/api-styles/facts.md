@@ -1,0 +1,35 @@
+# API styles: REST vs RPC/gRPC vs GraphQL: facts
+
+- f1: A server's API is an adapter that translates messages received over the network into calls to its business logic. — UDS p.53
+- f2: In request-response communication the client sends a request message and the server replies with a response message, like a function call across process boundaries. — UDS p.54
+- f3: A textual format like JSON is self-describing and human-readable but verbose to parse; a binary format like Protocol Buffers is leaner and faster but not human-readable. — UDS p.54
+- f4: For calls between servers inside one organization, teams usually pick a fast RPC framework such as gRPC. — UDS p.54
+- f5: Public APIs tend to be based on HTTP, since web browsers can easily make HTTP requests from JavaScript. — UDS pp.54–55
+- f6: REST is a set of design principles for HTTP APIs, including stateless requests that carry everything needed and responses marked cacheable or not. — UDS p.55
+- f7: REST is a design philosophy rather than a protocol: it uses URLs to identify resources and HTTP features for caching, authentication and content type negotiation. — DDIA p.151
+- f8: A URL identifies a resource, such as /products for a collection or /products/42 for one product. — UDS p.58
+- f9: HTTP APIs usually use POST to create, GET to read, PUT to update and DELETE to delete resources. — UDS p.59
+- f10: A safe method has no visible side effects; an idempotent method gives the same end result whether run once or many times. GET is safe and idempotent; POST is neither. — UDS p.59
+- f11: PUT and DELETE are not safe but are idempotent. — UDS pp.59–60
+- f12: OpenAPI is a popular interface definition language for REST APIs that can generate documentation, server boilerplate and client SDKs. — UDS pp.62–63
+- f13: RPC tries to make a network request look like a local function call (location transparency), and that idea is fundamentally flawed. — DDIA p.152
+- f14: A network request can be lost or the remote machine can be slow or unavailable, and after a timeout you cannot know whether the request got through. — DDIA p.152
+- f15: Retrying a request whose response was lost can perform the action more than once unless the protocol deduplicates it. — DDIA p.152
+- f16: A local call takes about the same time every time and can pass references to objects; a network request has wildly variable latency and must encode its parameters into bytes. — DDIA p.152
+- f17: gRPC is an RPC implementation that uses Protocol Buffers, and it supports streams of requests and responses over time. — DDIA p.153
+- f18: Newer RPC frameworks are more explicit that a remote request differs from a local call, for example by using futures for asynchronous calls that may fail. — DDIA p.153
+- f19: Custom binary RPC protocols can perform better than JSON over REST. — DDIA p.153
+- f20: A REST API is easy to experiment with and debug using a browser or curl, is supported by mainstream languages and has a vast ecosystem of tools. — DDIA p.153
+- f21: Most public APIs appear to use REST, while RPC frameworks are aimed mainly at calls among one organization's own services, often within a single datacenter. — DDIA p.153
+- f22: If all servers are updated before all clients, an RPC scheme only needs backward compatibility on requests and forward compatibility on responses. — DDIA p.154
+- f23: In REST APIs, adding optional request parameters or new response fields is usually considered a compatible change. — DDIA p.154
+- f24: A public API provider often cannot force clients to upgrade, so compatibility may be needed for a very long time, or several versions run side by side. — DDIA p.154
+- f25: There is no agreed way to do API versioning; common REST approaches put a version number in the URL or in the HTTP Accept header. — DDIA p.154
+- f26: Renaming an endpoint, making an optional parameter mandatory or changing a field's type from string to number breaks existing clients. — UDS p.64
+- f27: Unless there is a strong reason to break clients, change an API in a way that old clients can keep using. — UDS p.64
+- f28: An API gateway can translate between protocols, for example turning a RESTful HTTP request into an internal gRPC call. — UDS p.222
+- f29: Different clients need different data: a desktop app can show more than a mobile app, and network calls are more expensive for mobile clients. — UDS p.222
+- f30: In a graph-based API such as GraphQL, the server exposes a schema of types, fields and relationships, and clients send queries declaring exactly what data they need. — UDS p.222
+- f31: With a graph API the gateway has to work out how to turn each query into internal API calls; it saves building a separate API for each use case. — UDS p.222
+- f32: REST makes no attempt to disguise that it works over a network, unlike RPC's effort to look like a local function call. — DDIA p.153
+- f33: Nothing can be encoded with Protocol Buffers until its shape has been described in a schema. — DDIA p.135

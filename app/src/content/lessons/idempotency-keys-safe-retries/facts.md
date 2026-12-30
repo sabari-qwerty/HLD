@@ -1,0 +1,12 @@
+# Idempotency keys and safe retries: facts
+- f1: An API request can time out after the server has already applied it. — UDS p.64
+- f2: Retrying an unprotected POST to add a product can create a duplicate after the original request succeeds. — UDS p.65
+- f3: An idempotent operation has the same intended effect when repeated as when performed once. — UDS p.64
+- f4: A client can identify retries of one operation by sending the same unique idempotency key with each attempt. — UDS p.65
+- f5: Storing the key before applying the request can cause a crash to leave a key that suppresses work that never happened. — UDS p.65
+- f6: When the key and the product live in the same database, a transaction can commit them together. — UDS p.66
+- f7: Returning the original response on a duplicate lets the client handle a retry like the successful first attempt. — UDS p.66
+- f8: The server can expire stored keys, which limits how long it can recognize an old retry by that key. — UDS p.65
+- f9: External side effects complicate an atomic operation because the handler has to coordinate with other services. — UDS p.66
+- f10: Replacing a value with the same fixed value is idempotent, while repeating an increment applies the increment again. — DDIA p.483
+- f11: With a unique constraint, when two transactions try to claim the same value at once (such as a username), the second one is aborted. — DDIA p.263

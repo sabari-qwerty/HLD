@@ -1,0 +1,28 @@
+# The three goals and availability in numbers: facts
+- f1: Three concerns matter in most software systems: reliability, scalability and maintainability. — DDIA p.26
+- f2: Reliability means roughly "continuing to work correctly, even when things go wrong". — DDIA p.26
+- f3: A fault is one component deviating from its spec; a failure is the whole system no longer providing its service to the user. Fault tolerance aims to stop faults from causing failures. — DDIA p.27
+- f4: Hard disks have a mean time to failure of about 10 to 50 years, so a cluster with 10,000 disks should expect about one disk to die per day. — DDIA p.27
+- f5: A single-server system needs planned downtime to reboot for security patches, while a system that tolerates losing a machine can be patched one node at a time. — DDIA p.28
+- f6: One study of large internet services found operator configuration errors were the leading cause of outages, while hardware faults played a role in only 10 to 25 percent. — DDIA p.29
+- f7: Quick rollback of configuration changes, gradual rollout of new code and clear monitoring help protect a system from human error. — DDIA p.30
+- f8: You may knowingly give up some reliability to cut cost, for example when building a prototype for an unproven market. — DDIA p.30
+- f9: Availability is the share of time a system can serve requests: uptime divided by uptime plus downtime. — UDS p.24
+- f10: Availability is often written in nines; three nines are typically considered acceptable by users and anything above four is considered highly available. — UDS p.24
+- f11: Allowed downtime: 99% is 14.40 minutes a day or 3.65 days a year; 99.9% is 1.44 minutes a day or 8.77 hours a year; 99.99% is 8.64 seconds a day or 52.60 minutes a year; 99.999% is 864 milliseconds a day or 5.26 minutes a year. — SDI1 p.38
+- f12: When components depend on each other in a chain, the theoretical availability of the system is the product of the availabilities of the components. — UDS p.228
+- f13: A data plane at 99.99% that hard-depends on a control plane at 99% reaches only 0.9999 × 0.99 = 0.9899 combined; a system is at best as available as its least available hard dependency. — UDS pp.228–229
+- f14: With redundant servers behind a load balancer the application is unavailable only if all are down: two servers at 99% give 1 − (0.01 × 0.01) = 99.99%. — UDS p.188
+- f15: That redundancy figure is only theoretical: the load balancer does not remove a faulty server immediately, failures may not be independent, and the remaining servers may not sustain the extra load. — UDS pp.188–189
+- f16: Scalability is a system's ability to cope with increased load, for example growth from 10,000 to 100,000 concurrent users. — DDIA p.30
+- f17: Load is described with a few load parameters, such as requests per second, read to write ratio, concurrent users or cache hit rate. — DDIA p.31
+- f18: Twitter data from November 2012: posting tweets averaged 4.6k requests per second (over 12k at peak) while home timeline reads were 300k per second. — DDIA p.31
+- f19: Scaling up means buying more powerful hardware; it is quick and easy but eventually hits a wall; scaling out means adding more commodity machines that work together. — UDS p.23
+- f20: In an early-stage startup or unproven product it is usually more important to iterate quickly on features than to scale to a hypothetical future load. — DDIA p.38
+- f21: The majority of the cost of software is not its initial development but its ongoing maintenance. — DDIA p.38
+- f22: Maintainability has three design principles: operability (easy to keep running), simplicity (easy to understand) and evolvability (easy to change). — DDIA p.39
+- f23: Cost does not rise linearly with reliability: one more increment of reliability may cost 100 times more than the previous one. — SRE ch "Embracing Risk" § Managing Risk
+- f24: A user on a 99% reliable smartphone cannot tell the difference between 99.99% and 99.999% service reliability. — SRE ch "Embracing Risk" § Introduction
+- f25: For a service with $1M revenue where every request has equal value, going from 99.9% to 99.99% availability is worth about $900, so it pays off only if it costs less than that. — SRE ch "Embracing Risk" § Cost
+- f26: Scalability is the ability to handle a large number of concurrent users without serious performance degradation; elasticity is the ability to handle bursts of requests. — FoSA p.59
+- f27: A system on a single machine is often simpler, but high-end machines can become very expensive, so very intensive workloads often cannot avoid scaling out. — DDIA p.37

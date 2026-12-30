@@ -1,0 +1,28 @@
+# Secure links: TLS/HTTPS: facts
+
+- f1: Bytes sent over a plain network link travel in the clear, so a middleman can intercept them. — UDS p.43
+- f2: TLS runs on top of TCP and encrypts the channel, so application protocols like HTTP can communicate securely; it provides encryption, authentication and integrity. — UDS p.43
+- f3: Encryption means data between client and server can only be read by the two communicating processes. — UDS p.43
+- f4: When a TLS connection opens, client and server each generate a public/private key pair, exchange public keys and derive a shared secret using asymmetric cryptography. — UDS p.43
+- f5: The shared secret is never sent over the wire. — UDS p.44
+- f6: Asymmetric encryption is slow and expensive, so it is only used to create the shared key; after that, fast and cheap symmetric encryption is used. — UDS p.44
+- f7: The shared key is renegotiated periodically to limit how much data can be decrypted if it leaks. — UDS p.44
+- f8: The CPU cost of encrypting data in flight is negligible on modern processors, so TLS should be used for all communication, even inside a private network. — UDS p.44
+- f9: The server signs messages with its private key, and the client checks the signature with the server's public key. — UDS p.44
+- f10: A client cannot tell from a public key alone whether it really belongs to the server, so TLS uses certificates to prove who owns a public key. — UDS p.44
+- f11: A certificate holds information about the owner, an expiry date, a public key and the digital signature of the third party that issued it. — UDS p.44
+- f12: The issuer is a certificate authority (CA), which has its own certificate; this forms a chain that ends at a self-signed root CA certificate. — UDS p.45
+- f13: A certificate is trusted only if it, or one of its ancestors, is in the client's trusted store; operating system vendors typically include trusted root CAs there by default. — UDS p.45
+- f14: When a TLS connection opens, the server sends its full certificate chain, from its own certificate up to the root. — UDS pp.45–46
+- f15: The client looks up the chain for a certificate it trusts, then verifies downwards, checking things like expiry dates and that each signature really came from the issuing CA. — UDS p.46
+- f16: An expired certificate makes new connections fail and can take a whole application down, so automating expiry monitoring and renewal is well worth it. — UDS p.46
+- f17: TLS detects tampering with a message authentication code (HMAC): the receiver recomputes it and drops the message if it does not match. — UDS p.46
+- f18: TCP's checksum is not fully reliable: it misses errors in roughly 1 in 16 million to 10 billion packets, and the TLS HMAC also protects against that corruption. — UDS pp.46–47
+- f19: In the handshake the two sides agree on a cipher suite (key exchange, signature, symmetric encryption and HMAC algorithms), create a shared secret and verify the server's certificate; the server can optionally verify a client certificate. — UDS p.47
+- f20: The handshake typically takes 2 round trips with TLS 1.2 and 1 round trip with TLS 1.3. — UDS p.47
+- f21: Opening a new secure connection is not free, which is a reason to place servers closer to clients and to reuse connections. — UDS p.47
+- f22: A CA is called publicly trusted when common browsers, operating systems and devices accept its certificates out of the box. — BSRS ch11 § Background on Publicly Trusted Certificate Authorities
+- f23: Most organizations get public TLS certificates from third parties instead of running their own publicly trusted CA. — BSRS ch11 § Background on Publicly Trusted Certificate Authorities
+- f24: Google's CA keeps its root key offline behind layers of physical protection and issues day-to-day certificates with online intermediate keys, which is standard industry practice. — BSRS ch11 § Resiliency for the CA Key Material
+- f25: With end-to-end encryption, as in WhatsApp, only the sender and the recipient can read a message. — SDI1 p.198
+- f26: HTTP running on top of TLS is referred to as HTTPS. — UDS p.56

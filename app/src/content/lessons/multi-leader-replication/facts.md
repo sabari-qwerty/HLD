@@ -1,0 +1,27 @@
+# Multi-leader replication & conflict resolution (LWW, merge): facts
+- f1: With single-leader replication every write must go through the one leader, so if you cannot reach the leader, for example because of a network interruption, you cannot write. — DDIA p.183
+- f2: In a multi-leader configuration more than one node accepts writes, each forwards its changes to the others, and each leader also acts as a follower of the other leaders. — DDIA p.183
+- f3: Multi-leader replication rarely makes sense inside a single datacenter because the benefits rarely outweigh the added complexity. — DDIA p.183
+- f4: With replicas in several datacenters you can run a leader in each datacenter, using ordinary leader-follower replication inside each one and leader-to-leader replication between them. — DDIA p.184
+- f5: In single-leader multi-datacenter setups every write crosses the internet to the leader's datacenter, which can add significant latency, while with multi-leader each write is processed locally and replicated asynchronously, hiding the inter-datacenter delay from users. — DDIA p.184
+- f6: With multi-leader, each datacenter can keep operating if another fails, and asynchronous replication tolerates inter-datacenter network problems better because a temporary interruption does not stop writes. — DDIA p.185
+- f7: An offline-capable app, such as a calendar on phone and laptop, works like multi-leader replication: each device's local database accepts writes and syncs later, with replication lag that may be hours or days. — DDIA p.185
+- f8: The big downside of multi-leader replication is that the same data can be modified concurrently in two places, creating write conflicts that must be resolved. — DDIA p.185
+- f9: Multi-leader is often a retrofitted feature with pitfalls such as auto-incrementing keys, triggers and integrity constraints, so it is often treated as dangerous territory to avoid if possible. — DDIA p.185
+- f10: In DDIA Figure 5-7, user 1 changes a wiki page title from A to B and user 2 changes it from A to C at the same time; each change succeeds on its local leader and the conflict is detected only when the changes replicate. — DDIA pp.186–187
+- f11: In a single-leader database the second writer blocks or is aborted, but in a multi-leader setup both writes succeed and the conflict is found asynchronously later, when it may be too late to ask the user. — DDIA p.187
+- f12: Making conflict detection synchronous would lose the main advantage of multi-leader replication, letting each replica accept writes independently. — DDIA p.187
+- f13: The simplest strategy is to avoid conflicts by routing all writes for a record through the same leader, for example giving each user a home datacenter. — DDIA pp.187–188
+- f14: Conflict avoidance breaks down when a record's designated leader must change, for example because a datacenter fails or a user moves. — DDIA p.188
+- f15: If each replica applied writes in the order it saw them, leader 1 would end with title C and leader 2 with title B; every replication scheme must make the data eventually the same, so conflicts must be resolved convergently. — DDIA p.188
+- f16: Convergent resolution options include picking the write with the highest unique ID (called last write wins when the ID is a timestamp), letting a higher-numbered replica win, merging the values (e.g. ordering them alphabetically and concatenating them, giving a title like "B/C"), or recording the conflict for application code or the user to resolve later. — DDIA p.188
+- f17: Last write wins is popular but dangerously prone to data loss, and letting a higher-numbered replica win also implies data loss. — DDIA p.188
+- f18: With LWW, if several concurrent writes to the same key were all reported as successful, only one survives and the others are silently discarded. — DDIA p.202
+- f19: LWW may be acceptable in situations such as caching where lost writes are tolerable; if losing data is not acceptable, LWW is a poor choice. — DDIA p.202
+- f20: Custom conflict handlers can run on write, in a background process that typically cannot prompt the user, or on read, where all conflicting versions are stored and returned to the application to resolve and write back. — DDIA p.189
+- f21: Amazon's shopping cart conflict handler for some time kept items added to the cart but not removals, so removed items sometimes reappeared. — DDIA p.189
+- f22: For a shopping cart, a reasonable merge is the union of the sibling values without duplicates, but a removed item would reappear unless deletions are recorded as tombstones. — DDIA pp.206–207
+- f23: CRDTs are data structures for sets, maps, lists, counters and more that can be edited concurrently and resolve conflicts automatically in sensible ways. — DDIA p.189
+- f24: With more than two leaders, replication can be arranged as circular, star or all-to-all topologies; in circular and star topologies one failed node can interrupt replication between others. — DDIA pp.190–191
+- f25: In an all-to-all topology some replication messages can overtake others, so a replica may receive an update before the insert it depends on; wall-clock timestamps cannot reliably establish their causal order, and version vectors can be used to establish it. — DDIA pp.191–192
+- f26: Systems with multi-leader replication are generally not linearizable because they process writes concurrently on several nodes and replicate them asynchronously. — DDIA p.346

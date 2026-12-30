@@ -1,0 +1,28 @@
+# Load balancing: DNS / L4 / L7, health checks: facts
+- f1: With a single application server, the server will eventually fall over if the number of requests directed at it keeps increasing. — UDS p.187
+- f2: A load balancer distributes incoming traffic among the web servers in a load-balanced set. — SDI1 p.10
+- f3: Users connect to the load balancer's public IP, the web servers are no longer reachable directly by clients, and the load balancer talks to them over private IPs. — SDI1 p.10
+- f4: With a load balancer and a second web server, if server 1 goes offline all traffic is routed to server 2; if traffic grows, you add servers to the pool and the load balancer starts sending requests to them. — SDI1 p.10
+- f5: Because clients do not need to know individual server addresses, servers behind a load balancer can be added or removed transparently, and the load balancer can take faulty servers out of the pool. — UDS p.188
+- f6: If two servers fail independently, are each 99% available, and either can carry the load, the backend pool's theoretical availability is 1 − (0.01 · 0.01) = 99.99%, assuming the load balancer stays up and routes around failures. — UDS p.188
+- f7: That availability figure is only theoretical: faulty servers are not removed immediately, failures may not be independent, and the remaining servers may degrade under the extra load. — UDS pp.188–189
+- f8: Load-balancing algorithms range from round-robin to consistent hashing to ones that take server load into account. — UDS p.189
+- f9: Using cached or delayed load metrics can backfire: a new server reporting load 0 gets hammered until its load is next sampled, so it alternates between very busy and idle. — UDS p.189
+- f10: Picking two servers at random and sending the request to the less loaded of the two works remarkably well in practice. — UDS p.189
+- f11: Google found that simple round robin can cause up to a 2x spread in CPU use between the least and the most loaded backend task. — SRE ch "Load Balancing in the Datacenter" § Simple Round Robin
+- f12: At Google, the most expensive requests of many services consume 1000x (or more) CPU than the cheapest ones. — SRE ch "Load Balancing in the Datacenter" § Varying query costs
+- f13: A passive health check happens as the load balancer routes requests: if a server is unreachable, times out, or returns a non-retriable status such as 503, it can be taken out of the pool. — UDS p.190
+- f14: An active health check queries a dedicated health endpoint on each server periodically; it returns 200 if the server can serve requests or a 5xx if it is overloaded, and a timeout also counts as an error. — UDS p.190
+- f15: If a health check threshold is misconfigured or buggy, every server may fail it; a smart load balancer then treats the checks as unreliable and ignores them instead of emptying the pool. — UDS p.191
+- f16: With health checks, servers can be updated without downtime: a rolling set reports unavailable, the load balancer stops sending them requests, and in-flight requests drain before restart. — UDS p.191
+- f17: DNS load balancing puts several servers' public IPs in the DNS record and lets clients pick one; if a server goes down, DNS keeps serving its IP, and removing it takes time to propagate because DNS entries are cached. — UDS pp.192–193
+- f18: In practice, DNS is used to load-balance traffic across data centers in different regions (global DNS load balancing). — UDS p.193
+- f19: A transport-layer (L4) load balancer exposes a virtual IP (VIP); when a client opens a TCP connection to it, the balancer picks a server and shuttles that connection's packets back and forth. — UDS pp.193–194
+- f20: An L4 load balancer usually hashes the connection tuple (source IP/port, destination IP/port) to a server, for example with consistent hashing, to limit disruption when servers join or leave. — UDS p.194
+- f21: L4 balancing is very fast, but because it only moves bytes without understanding them, it generally cannot do things like terminating TLS. — UDS p.196
+- f22: An application-layer (L7) load balancer is an HTTP reverse proxy: it receives an HTTP request, inspects it and sends it to a backend, with separate TCP connections on each side. — UDS p.196
+- f23: An L7 load balancer can rate-limit by HTTP headers, terminate TLS, and route requests of the same logical session to the same backend, for example by cookie. — UDS p.196
+- f24: Sticky sessions can create hotspots, because some sessions are much more expensive than others. — UDS p.197
+- f25: L7 load balancers have more capabilities but lower throughput than L4 ones, which makes L4 better suited to protect against some DDoS attacks such as SYN floods; an L7 balancer can be used as the backend of an L4 balancer. — UDS p.197
+- f26: With a dedicated load balancer, all traffic goes through it, so if it goes down the application behind it does too. — UDS p.197
+- f27: A secondary load balancer can take over if the active one fails; load balancers often watch each other with a periodic heartbeat. — SDI1 p.260

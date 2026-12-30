@@ -1,0 +1,21 @@
+# Time & ordering: physical, Lamport, vector clocks: facts
+- f1: Each machine has its own hardware clock, usually a quartz crystal oscillator, and because these are not perfectly accurate each machine's clock can run slightly faster or slower than the others. — DDIA p.301
+- f2: Clock drift is the rate at which a clock runs faster or slower; clock skew is the difference between two clocks at one moment. — UDS p.82
+- f3: NTP lets a computer adjust its clock to the time reported by a group of time servers. — DDIA p.301
+- f4: When NTP corrects a clock it can make the clock jump forward or back, so an operation that runs later can receive an earlier timestamp. — UDS p.82
+- f5: Google assumes 200 ppm of clock drift for its servers, which is about 6 ms of drift if a clock is resynchronized every 30 seconds and 17 seconds if it is resynchronized once a day. — DDIA p.303
+- f6: A monotonic clock only moves forward and suits measuring a duration such as a timeout on one machine, but comparing monotonic clock values from two different computers is meaningless. — DDIA p.302
+- f7: In DDIA Figure 8-3, client A writes x = 1 on node 1, the write is replicated to node 3, client B then increments x on node 3, and both writes replicate to node 2; with less than 3 ms of skew between nodes 1 and 3, A's write is stamped 42.004 s and B's causally later write 42.003 s. — DDIA p.305
+- f8: Keeping the write with the higher timestamp (last write wins) makes node 2 keep x = 1 and drop x = 2, so B's increment is lost, and LWW can drop data silently without reporting an error. — DDIA p.306
+- f9: Logical clocks are built on incrementing counters rather than a quartz oscillator, and they record only the relative order of events, not the time of day. — DDIA p.306
+- f10: Operation 1 happened before operation 2 if, for example, both ran on one process in that order, or the sender did 1 before sending a message and the receiver did 2 after receiving it. — UDS p.83
+- f11: A Lamport clock is a per-process counter that starts at 0, is incremented by 1 before each operation, is incremented and attached to each message sent, and on receipt is set to the maximum of the received and local counters and then incremented by 1. — UDS pp.83–84
+- f12: With Lamport clocks, if operation O1 happened before O2, then O1's logical timestamp is less than O2's. — UDS p.84
+- f13: Two unrelated operations can get the same Lamport timestamp, and ties can be broken by process ID to produce a total order. — UDS p.84
+- f14: The order of Lamport timestamps does not imply a causal relationship: from Lamport timestamps alone you cannot tell whether two operations were concurrent or causally dependent. — UDS p.84, DDIA p.359
+- f15: A vector clock keeps one counter per process; a process increments its own entry on each operation and on each send (sending a copy of the array), and on receipt takes the element-wise maximum and then increments its own entry. — UDS p.85
+- f16: Timestamp T1 happened before T2 if every counter in T1 is less than or equal to the matching counter in T2 and at least one is strictly less; if neither happened before the other, the operations are concurrent. — UDS p.86
+- f17: A vector clock's storage on each process grows linearly with the number of processes, which becomes a problem for applications with many clients. — UDS p.86
+- f18: Physical clock timestamps can be good enough for logs that are used only for debugging. — UDS p.87
+- f19: Software that relies on synchronized clocks should monitor clock offsets between machines and remove nodes whose clocks drift too far. — DDIA p.305
+- f20: If one operation happened before another, the later one should overwrite the earlier one; if they are concurrent, there is a conflict that needs resolving. — DDIA p.203

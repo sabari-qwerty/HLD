@@ -1,0 +1,12 @@
+# Real-time updates: facts
+- f1: In a chat service, the sender can submit a message over ordinary HTTP to the service, which relays it to the intended recipient. — SDI1 p.180
+- f2: With short polling, the client checks for messages periodically, even when the server has nothing new to report; depending on how often it polls, this can be costly in server resources. — SDI1 p.180
+- f3: A long poll waits until a new message is available or the request times out. — SDI1 p.182
+- f4: A long-polling client sends another request after it receives an update. — SDI1 p.182
+- f5: Even with no new messages, long polls still generate requests after timeouts. — SDI1 p.182
+- f6: EventSource receives a stream of server-sent events over HTTP with the text/event-stream media type. — Wikipedia: Server-sent events (lead); MDN EventSource (introductory description)
+- f7: SSE events travel from the server to the browser in one direction. — Wikipedia: Server-sent events (lead); MDN EventSource (introductory description)
+- f8: A WebSocket starts with a handshake that upgrades an HTTP connection. — SDI1 p.183; RFC 6455 §1.3
+- f9: Once the WebSocket handshake succeeds, either endpoint can send a message independently. — SDI1 p.183; RFC 6455 §1.2
+- f10: Persistent WebSocket connections require the server to manage those open connections. — SDI1 p.183
+- f11: A file-change notification can be a one-way signal that prompts a client to fetch updated metadata. — SDI1 p.259

@@ -1,0 +1,14 @@
+# Authentication and authorization basics: facts
+- f1: Authentication verifies the identity of the person or application making a request. — UDS p.223
+- f2: Authorization decides whether the identified caller may perform an action on a particular resource. — UDS p.223
+- f3: In a server-side browser session, the browser sends a session ID in a cookie and the server uses it to look up session state. — APISEC p.137
+- f4: A server can disable a server-side session by removing its session token from the backend store. — APISEC p.165
+- f5: A role bundles permissions and can be assigned to users who need them. — APISEC p.297
+- f6: A service can deny a resource-specific operation with HTTP 403 when the authenticated caller lacks the required permission. — APISEC pp.292–293
+- f7: In a gateway design, the gateway can authenticate requests while the service protects actions that depend on its domain rules. — UDS p.223
+- f8: After authenticating a request, an API gateway can pass a signed token to internal services; a signed JWT carries identity and role information that the receiving service can validate locally. — UDS p.224
+- f9: A service accepting signed JWT access tokens should validate the signature, expiry, expected issuer, and intended audience. — APISEC p.275
+- f10: Self-contained tokens can avoid a lookup at validation time and can be harder to revoke before they expire. — UDS p.224
+- f11: The Secure cookie attribute restricts transmission to HTTPS, and HttpOnly prevents JavaScript from reading the cookie. — APISEC p.143
+- f12: A browser API can use HTTP 401 to tell its client to return to the login page. — APISEC p.165
+- f13: HTTP 401 signals that the caller has not proved who they are, while 403 signals a known caller who lacks permission for the resource. — UDS p.60

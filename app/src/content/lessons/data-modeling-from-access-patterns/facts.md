@@ -1,0 +1,26 @@
+# Data modeling from access patterns: normalize vs denormalize, N+1, schema migrations: facts
+- f1: A résumé profile has one-to-many relationships to positions, education and contact info; the normalized SQL design puts each in its own table with a foreign key to the users table. — DDIA p.50
+- f2: To fetch a whole profile from that multi-table schema you need multiple queries (one per table by user_id) or a multi-way join, while a JSON document keeps it in one place and one query is enough. — DDIA p.51
+- f3: If an application often needs a whole document, for example to render a web page, storage locality is a performance advantage; data split across tables needs multiple index lookups, which may need more disk seeks. — DDIA p.62
+- f4: Locality only helps when you need large parts of the document, because the database usually loads the whole document and rewrites it on update; the advice is to keep documents fairly small. — DDIA p.62
+- f5: Referring to a region by ID keeps its human-readable name in one place; duplicated copies must all be updated, which costs extra writes and risks inconsistencies, and removing such duplication is the key idea of normalization. — DDIA p.54
+- f6: If the database does not support joins, the application has to emulate the join by making multiple queries to the database. — DDIA p.54
+- f7: Data tends to become more interconnected as features are added, such as recommendations that must show the author's current photo, which needs references and joins. — DDIA p.55
+- f8: Going over records one by one and querying a remote database for each one would most likely perform very poorly, because throughput is limited by the round-trip time to the database server. — DDIA p.414
+- f9: Running a large number of such per-record queries in parallel could easily overwhelm the database. — DDIA p.415
+- f10: Twitter’s first timeline implementation struggled to keep up with reads, so it switched to per-user timeline caches filled when tweets were posted, making reads cheap. — DDIA p.32
+- f11: Twitter's published tweet rate was almost two orders of magnitude lower than its timeline read rate, so doing more work at write time and less at read time was preferable. — DDIA p.32
+- f12: The cost moves to writes: with about 75 followers on average, 4.6k tweets per second became 345k writes per second to timeline caches. — DDIA p.32
+- f13: A timeline cache is effectively a materialized view of a join between tweets and follows, updated every time the underlying tables change. — DDIA p.481
+- f14: Maintaining the timeline cache requires handling tweets being sent and deleted, and users following and unfollowing. — DDIA p.480
+- f15: When denormalized information changes, several documents need to be updated in one go, and transactions help prevent denormalized data from going out of sync. — DDIA p.245
+- f16: Without transactions, crashes, network interruptions and similar faults can leave denormalized data out of sync with the source data. — DDIA p.279
+- f17: In a document database you can change the format by writing new documents with new fields and having application code handle old documents when they are read (schema-on-read). — DDIA p.61
+- f18: DDIA’s migration example describes ALTER TABLE ADD COLUMN as taking a few milliseconds on most relational databases and describes a MySQL table-copy operation that could cause minutes or hours of downtime on a large table. — DDIA p.62
+- f19: An UPDATE that rewrites every row of a large table is likely to be slow on any database; instead the application can leave the new column NULL and fill it in at read time. — DDIA p.62
+- f20: A database is often more performance-sensitive than an application server because one database instance is often shared by many application servers, so badly written code using a lot of CPU or memory inside the database causes more trouble. — DDIA p.268
+- f21: Indexes should be chosen from the application's typical query patterns: well-chosen indexes speed up reads, but every index slows down writes. — DDIA p.91
+- f22: The relational query optimizer decides which indexes to use, so existing queries can use a suitable new index without being changed. — DDIA p.59
+- f23: Moving the database to its own machine is an example of functional decomposition: the server and the database no longer compete for resources. — UDS p.159
+- f24: Moving some non-relational functionality out to a separate NoSQL store reduces the load on the main database. — SDI1 p.30
+- f25: Once a database is sharded, joins across shards are hard, and a common workaround is to denormalize so a query can be served from a single table. — SDI1 p.30

@@ -1,0 +1,26 @@
+# What is HLD and a 4-step framework: facts
+- f1: No one expects you to design a real-world system in an hour; design problems are open-ended, ambiguous and have no perfect answer. — SDI1 p.42
+- f2: Over-engineering is a real problem: engineers who chase design purity often ignore trade-offs and the compounding cost of complex systems. — SDI1 p.42
+- f3: Answering quickly, without a thorough understanding of the requirements, is a major red flag; slow down and ask questions to clarify requirements and assumptions first. — SDI1 p.43
+- f4: Jumping straight to the final design is likely to lead you to design the wrong system. — SDI1 p.43
+- f5: Good step 1 questions cover which features to build, how many users there are, how fast the company expects to grow, and which technology and existing services you can reuse. — SDI1 p.43
+- f6: If a question is not answered for you, make an assumption and write it down. — SDI1 p.43
+- f7: In the news feed example the answers are: both mobile and web, users post and see friends' feeds, reverse chronological order, up to 5000 friends, 10 million daily active users, and feeds with images and videos. — SDI1 pp.43–44
+- f8: Step 2 proposes a high-level design and gets agreement on it, using box diagrams of key components such as clients, APIs, web servers, data stores, cache, CDN and message queue. — SDI1 p.44
+- f9: Back-of-the-envelope calculations check whether the blueprint fits the scale constraints. — SDI1 p.44
+- f10: Whether to include API endpoints and database schema in the high-level design depends on the problem; for a very large problem such as a search engine that is too low level. — SDI1 p.44
+- f11: The news feed high-level design splits into two flows: publishing, where a post is written to cache and database and added to friends' feeds, and feed building, which gathers friends' posts in reverse chronological order. — SDI1 pp.44–45
+- f12: Step 3 starts once goals, scope and a high-level blueprint are agreed; you then identify and prioritize the components to dig into. — SDI1 p.46
+- f13: For a URL shortener the deep dive is the hash function; for a chat system it is latency and online/offline status. — SDI1 p.46
+- f14: Going into unnecessary detail, such as explaining Facebook's EdgeRank feed ranking algorithm, takes precious time and does not show that you can design a scalable system. — SDI1 pp.46–47
+- f15: Step 4 wraps up: name bottlenecks and improvements, recap the design, discuss error cases, monitoring and rollout, and the next scale curve; never claim the design is perfect. — SDI1 p.49
+- f16: A very rough time split for a 45 minute session is 3 to 10 minutes on scope, 10 to 15 on the high-level design, 10 to 25 on the deep dive and 3 to 5 on the wrap up. — SDI1 p.50
+- f17: The time split depends on the scope of the problem and the requirements. — SDI1 p.50
+- f18: Do not put too much detail into one component at the start: give the high-level design first, then drill down. — SDI1 p.50
+- f19: In the traditional view an architect extracts architecture characteristics from business requirements, picks patterns and styles and creates components, while developers create class diagrams, screens and code. — FoSA p.19
+- f20: A one-way handoff from architect to developers works badly; architects and developers need a two-way relationship on the same team. — FoSA p.20
+- f21: The First Law of Software Architecture: everything in software architecture is a trade-off. — FoSA p.17
+- f22: The Second Law of Software Architecture: why is more important than how. — FoSA p.18
+- f23: In the web crawler example the basic job is to download pages, take the links out of them and add those to the list to download; the clarifying answers are: it feeds search engine indexing, collects 1 billion pages per month, handles HTML only, stores pages for up to 5 years and ignores duplicate content. — SDI1 p.134
+- f24: In the news feed example the deep dive looks into two use cases: feed publishing and news feed retrieval. — SDI1 p.47
+- f25: The next scale curve means what has to change to grow, for example from a design that supports 1 million users to one that supports 10 million. — SDI1 p.49

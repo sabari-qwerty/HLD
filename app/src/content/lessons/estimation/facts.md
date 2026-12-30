@@ -1,0 +1,23 @@
+# Back-of-the-envelope estimation: facts
+- f1: Back-of-the-envelope calculations are estimates built from thought experiments and common performance numbers, to get a feel for which designs will meet your requirements. — SDI1 p.34
+- f2: To estimate well you should know powers of two, common latency numbers and availability numbers. — SDI1 p.34
+- f3: A byte is 8 bits, and an ASCII character takes one byte. — SDI1 p.35
+- f4: Data units step by powers of two: 2^10 is about a thousand (1 KB), 2^20 a million (1 MB), 2^30 a billion (1 GB), 2^40 a trillion (1 TB) and 2^50 a quadrillion (1 PB). — SDI1 p.35
+- f5: Rounded latency figures published in 2010: a main memory reference takes 100 ns and a round trip within a datacenter 500 µs. — SDI1 p.36
+- f6: Reading 1 MB sequentially takes 250 µs from memory, 10 ms from the network and 30 ms from disk (2010 figures). — SDI1 p.36
+- f7: A packet from California to the Netherlands and back takes 150 ms (2010 figure). — SDI1 p.36
+- f8: Some of the 2010 latency numbers are outdated, but they still show which operations are fast and which are slow. — SDI1 p.36
+- f9: Takeaways: memory is fast and disk is slow, avoid disk seeks, simple compression is fast, and compress data before sending it over the internet. — SDI1 p.37
+- f10: Twitter-style exercise assumptions (not real Twitter numbers): 300 million monthly active users, 50% use it daily, 2 posts per user per day, 10% of posts contain media, data kept for 5 years. — SDI1 p.39
+- f11: Daily active users are 300 million × 50% = 150 million, so write QPS is 150 million × 2 ÷ 24 ÷ 3600, about 3500. — SDI1 p.39
+- f12: The exercise takes peak QPS as 2 × average QPS, about 7000. — SDI1 p.39
+- f13: A tweet is assumed to be a 64 byte id, 140 bytes of text and 1 MB of media; only media storage is estimated: media storage is 150 million × 2 × 10% × 1 MB = 30 TB per day. — SDI1 p.39
+- f14: Over 5 years that is 30 TB × 365 × 5, about 55 PB of media. — SDI1 p.39
+- f15: Precision is not expected: use round numbers, for example solve 99987 ÷ 9.1 as 100,000 ÷ 10. — SDI1 p.40
+- f16: Write down your assumptions and label your units, because a bare "5" could mean 5 KB or 5 MB. — SDI1 p.40
+- f17: Common estimates are QPS, peak QPS, storage, cache size and number of servers, and the process matters more than the result. — SDI1 p.40
+- f18: A typical large hard drive held 6 TB when the book was written. — DDIA p.458
+- f19: A system for 100,000 requests per second of 1 kB each looks very different from one for 3 requests per minute of 2 GB each, although both have the same data throughput. — DDIA p.38
+- f20: A file storage exercise assumes 50 million signed-up users, 10 million daily active users, 10 GB of free space each, 2 uploads per user per day, 500 KB average files and a 1:1 read to write ratio. — SDI1 p.246
+- f21: It gives 50 million × 10 GB = 500 PB of allocated space, about 240 upload QPS and about 480 at peak. — SDI1 p.247
+- f22: 30 TB of media per day ÷ 86,400 seconds is about 347 MB per second on average, using decimal units (1 TB = 10^12 bytes, 1 MB = 10^6 bytes). — SDI1 p.39 (derived)

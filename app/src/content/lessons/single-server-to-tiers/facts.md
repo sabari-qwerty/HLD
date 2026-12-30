@@ -1,0 +1,16 @@
+# Single server → separate web tier and DB: facts
+- f1: The simplest starting design runs everything on one server: the web app, the database and the cache. — SDI1 p.6
+- f2: Users reach the site by domain name; DNS (usually a paid third-party service, not hosted on our servers) returns an IP address, such as 15.125.23.214 in the book's example. — SDI1 p.7
+- f3: Once the client has the IP address, it sends HTTP requests directly to the web server, which returns HTML pages or a JSON response. — SDI1 p.7
+- f4: A single-server architecture is good enough for a proof of concept, and not every application needs to be highly available and scalable. — UDS p.158
+- f5: As requests grow, the application server needs more CPU, memory, disk and network, eventually reaches its capacity, and its performance starts to degrade. — UDS p.158
+- f6: As the database stores more data and serves more queries, it slows down because it competes for resources with the application server. — UDS p.158
+- f7: When users connect directly to one web server, they cannot reach the website if that server is offline. — SDI1 p.9
+- f8: In the chat-system example, one server is an acceptable starting point. At the target scale, the single point of failure is the biggest reason to move beyond one server. — SDI1 p.185
+- f9: When the user base grows, one server is not enough, so the design uses one server for web and mobile traffic (the web tier) and another for the database (the data tier). — SDI1 p.8
+- f10: Separating the web tier and the data tier lets each one be scaled independently. — SDI1 p.8
+- f11: Moving the database to a dedicated machine increases the capacity of both the application server and the database, because they no longer compete for resources. — UDS p.159
+- f12: Breaking an application into separate components, each with its own well-defined responsibility, is called functional decomposition. — UDS p.159
+- f13: Distributing an application across multiple nodes makes it more complex. — UDS p.159
+- f14: With a single database, the data tier still has no failover or redundancy. — SDI1 pp.10–11
+- f15: If many users access the web server at once and it reaches its load limit, users generally get slower responses or fail to connect. — SDI1 p.9

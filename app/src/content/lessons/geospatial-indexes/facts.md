@@ -1,0 +1,31 @@
+# Geospatial indexes: geohash, quadtree, S2: facts
+
+- f1: A proximity service returns businesses near a user's location (latitude and longitude) within a radius. The example endpoint is GET /v1/search/nearby. — SDI2 ch17
+- f2: In the proximity-service example, users can pick a search radius of 0.5, 1, 2, 5 or 20 km. — SDI2 ch17
+- f3: Proximity search is read-heavy: searching and viewing businesses are very common, while adding, removing and editing businesses is infrequent. — SDI2 ch17
+- f4: The book estimates about 5,000 average search QPS from 100 million daily users making 5 searches each, rounding seconds per day to 100,000. — SDI2 ch17
+- f5: The naive query applies a latitude range and a longitude range for a bounding box. Without an index it scans the whole table. A distance check is needed to enforce a circular radius. — SDI2 ch17
+- f6: Separate indexes on latitude and longitude help little: each returns a large dataset and the two must be intersected, which is not efficient. — SDI2 ch17
+- f7: A map viewport needs a two-dimensional range query. A standard B-tree or LSM-tree efficiently narrows one coordinate at a time. Options include a space-filling curve with a B-tree and specialized R-trees. — DDIA p.106
+- f8: The separate latitude and longitude indexes each narrow one coordinate. One geospatial approach maps two-dimensional locations to a one-dimensional key. — SDI2 ch17
+- f9: Geospatial indexes fall into two families: hash (even grid, geohash, cartesian tiers) and tree (quadtree, Google S2, R-tree). — SDI2 ch17
+- f10: An evenly divided grid gives very uneven data: downtown cells hold many businesses while desert or ocean cells hold none. — SDI2 ch17
+- f11: All these approaches share one high-level idea: divide the map into smaller areas and build indexes for fast search. — SDI2 ch17
+- f12: Geohash recursively halves the world, alternating longitude and latitude bits, reduces a location to a one-dimensional string, and usually uses base32. — SDI2 ch17
+- f13: Geohash examples: Google headquarters is 9q9hvu and Facebook headquarters is 9q9jhr (length 6). — SDI2 ch17
+- f14: Approximate cell dimensions in the book's Table 4: length 4 is 39.1 km × 19.5 km, length 5 is 4.9 km × 4.9 km, length 6 is 1.2 km × 609.4 m; lengths 4 to 6 suit proximity search. — SDI2 ch17
+- f15: The book's starting precisions are 0.5 km → 6, 1–2 km → 5 and 5–20 km → 4. The query must cover every cell that intersects the search circle. — SDI2 ch17
+- f16: A longer shared prefix places both locations in a smaller common cell. Nearby places can still share no prefix, as with La Roche-Chalais (u000) and Pomerol (ezzz), about 30 km apart. — SDI2 ch17
+- f17: Because of boundary issues, a single geohash prefix query would fail to fetch all nearby businesses. — SDI2 ch17
+- f18: Figure 11 shows cell 9q8zn9 and its eight neighbors. The proximity service fetches candidates from the center and neighboring cells, then calculates actual distances. At a fixed precision, the neighbor lookups take constant time. — SDI2 ch17
+- f19: A quadtree recursively splits a 2D space into four quadrants until each meets a criterion, for example no more than 100 businesses; it is in memory and built at server start-up. A query walks from the root to the leaf containing the search location. — SDI2 ch17
+- f20: For 200 million businesses, the book assumes approximately 100 businesses per leaf and estimates 2 million leaves and 0.67 million internal nodes. Figures 13–14 illustrate first-level quadrant counts of NW 40m, NE 30m, SW 70m and SE 60m. — SDI2 ch17
+- f21: Under the book's node-size and leaf-occupancy assumptions, the quadtree for 200 million businesses is estimated at about 1.71 GB, small enough to fit in one server's memory. — SDI2 ch17
+- f22: Building a quadtree for 200 million businesses can take a few minutes, during which the server cannot serve traffic, so new releases should roll out to a few servers at a time. — SDI2 ch17
+- f23: Google S2 is an in-memory solution that orders cells on a sphere using a Hilbert curve to create a one-dimensional index. — SDI2 ch17
+- f24: S2 suits geofencing because it can cover arbitrary areas with cells of varying levels, and its region cover takes min level, max level and max cells instead of a fixed precision. — SDI2 ch17
+- f25: The book suggests geohash or quadtree in an interview, because S2 is more complicated to explain clearly. — SDI2 ch17
+- f26: A geohash index supports a quick proximity search because the closest points are often among the closest geohashes. — Wikipedia: Geohash
+- f27: Geohash supports radius queries without building a tree. At a fixed precision, grid cells have fixed angular dimensions and do not adapt to density. In the one-row-per-business schema, deleting a business removes its geohash and business-ID row. — SDI2 ch17, Fig. 18 and Tables 9–10; Wikipedia: Geohash, Non-linearity
+- f28: A quadtree supports k-nearest queries and adapts cell size to density. Updates walk from the root to a leaf and can require locking for concurrent access and rebalancing. — SDI2 ch17
+- f29: Geohash is used by Bing Maps, Redis, MongoDB and Lyft; quadtree by Yext; both by Elasticsearch; S2 by Google Maps and Tinder. — SDI2 ch17

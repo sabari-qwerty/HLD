@@ -1,0 +1,32 @@
+# Leader–follower replication: facts
+- f1: Each node that stores a copy of the database is called a replica, and every write must be processed by every replica or the copies stop matching. — DDIA p.168
+- f2: In leader-based replication, one replica is the leader: clients send writes to it, and it first writes the new data to its own storage. — DDIA p.168
+- f3: The other replicas are followers; the leader sends each data change to them in a replication log, and each follower applies the writes in the same order the leader processed them. — DDIA pp.168–169
+- f4: Clients can read from the leader or from any follower, but only the leader accepts writes. — DDIA p.169
+- f5: Leader-based replication is built into many relational databases such as PostgreSQL and MySQL, and is also used by message brokers such as Kafka. — DDIA p.169
+- f6: With synchronous replication to a follower, the leader waits for that follower to confirm it received the write before reporting success to the user; with asynchronous replication it does not wait. — DDIA pp.169–170
+- f7: Replication is normally fast, usually under a second, but there is no guarantee; a follower can fall several minutes or more behind, for example while recovering from a failure, near maximum capacity, or during network problems. — DDIA p.170
+- f8: A synchronous follower is guaranteed to have an up-to-date copy, so the data survives if the leader suddenly fails; but if that follower does not respond, the leader must block all writes until it is back. — DDIA p.170
+- f9: Making every follower synchronous is impractical because any one replica outage would block writes; a common setup has one synchronous follower and the rest asynchronous, called semi-synchronous; if the synchronous follower becomes unavailable or slow, an asynchronous one is made synchronous. — DDIA pp.170, 177
+- f10: In a fully asynchronous setup, if the leader fails and cannot be recovered, writes not yet replicated are lost even though they were confirmed to the client; in exchange, the leader can keep processing writes even if all followers fall behind. — DDIA p.171
+- f11: A follower that crashes and restarts, or loses its network for a while, recovers by asking the leader for all changes since the last transaction in its local log, and catches up after applying those changes. — DDIA p.172
+- f12: Failover means promoting a follower to be the new leader, reconfiguring clients to send writes to it, and having the other followers consume changes from it; it can be done manually or automatically. — DDIA p.172
+- f13: Most systems detect a failed leader with a timeout: if a node does not respond for some period, such as 30 seconds, it is assumed dead. — DDIA p.172
+- f14: The new leader can be chosen by a majority of the remaining replicas, and the best candidate is usually the replica with the most up-to-date data, to minimize data loss. — DDIA pp.172–173
+- f15: If the old leader comes back it may still believe it is the leader, so the system must make it step down to become a follower. — DDIA p.173
+- f16: With asynchronous replication the new leader may be missing some writes from the old leader; the most common fix is to discard those unreplicated writes, which may break clients' durability expectations. — DDIA p.173
+- f17: At GitHub, an out-of-date MySQL follower was promoted to leader and reused auto-increment primary keys that the old leader had already assigned; those keys were also used in Redis, and the mismatch exposed some private data to the wrong users. — DDIA p.173
+- f18: Split brain is when two nodes both believe they are the leader; if both accept writes with no way to resolve conflicts, data is likely to be lost or corrupted. — DDIA p.173
+- f19: As a safety catch, some systems shut one node down when two leaders are detected, known as fencing or STONITH; if unlucky, both nodes can end up shut down. — DDIA p.173
+- f20: A longer leader timeout means slower recovery when the leader really fails, while a too-short one causes unnecessary failovers, for example after a load spike; on a system already under strain, an unnecessary failover is likely to make things worse. — DDIA pp.173–174
+- f21: Because failover has no easy solutions, some operations teams prefer to fail over manually even when the software supports automatic failover. — DDIA p.174
+- f22: Leader-based consensus protocols such as Raft give each election an increasing epoch number (called a term in Raft) and allow at most one leader within each epoch; if two leaders conflict, the one with the higher epoch wins. — DDIA p.380
+- f23: A node cannot trust its own belief that it is leader; before each decision a leader collects votes from a majority of nodes, and a node votes yes only if it knows of no leader with a higher epoch. — DDIA p.380
+- f24: In Raft, a follower that receives no heartbeat from the leader within a period starts an election; a candidate wins with a majority of votes, and since each process votes for at most one candidate per term, at most one candidate can win a term. — UDS p.90
+- f25: In Raft replication, a process cannot win an election unless its log contains all committed entries, which stops an out-of-date process from becoming leader. — UDS p.98
+- f26: With fully asynchronous replication the client gets the fastest response, but the leader could crash right after acknowledging a write and before sending it to the followers, losing the data. — UDS pp.200–201
+- f27: With fully synchronous replication, one slow replica slows every request and any unreachable replica makes the data store unavailable, and the more followers there are, the more likely one is slow or down. — UDS p.201
+- f28: One synchronous follower can act as an up-to-date backup, so failing over to it loses no data; managed services such as AWS RDS offer read replicas and automated failover. — UDS p.201
+- f29: Replication only helps scale reads, not writes, and the whole database still has to fit on one machine. — UDS p.201
+- f30: Any node can go down, from a fault or from planned maintenance such as a reboot for a security patch, and the goal is to keep the whole system running despite individual failed nodes. — DDIA p.172
+- f31: For workloads that are mostly reads with a small share of writes, you can create many followers and spread read requests across them, taking load off the leader. — DDIA p.177

@@ -1,0 +1,21 @@
+# CDNs (push vs pull): facts
+- f1: A CDN is a network of geographically dispersed servers that cache and deliver static content such as images, videos, CSS and JavaScript files. — SDI1 p.17
+- f2: With a CDN, the CDN server closest to the user delivers the static content, and the farther users are from CDN servers, the slower the site loads (users in Los Angeles get content from San Francisco servers faster than users in Europe). — SDI1 p.17
+- f3: However fast the server is, a client on the other side of the world from it sees a response time over 100 ms from network latency alone, which the speed of light limits; long distances over the public internet also raise the error rate. — UDS p.170
+- f4: A CDN is an overlay network of geographically distributed caching servers (reverse proxies); clients hit URLs that resolve to CDN servers, and on a miss the CDN server transparently fetches the resource from the origin server, caches it and returns it. — UDS p.169
+- f5: In the CDN workflow, the image URL's domain is provided by the CDN provider; on a miss the CDN requests the file from the origin (a web server or online storage like Amazon S3), the origin can return a TTL header, the CDN caches the file until the TTL expires, and later users get it from the cache while the TTL lasts. — SDI1 pp.17–18
+- f6: Global DNS load balancing infers the client's location from its IP and returns the geographically closest CDN clusters, also taking network congestion and cluster health into account. — UDS p.170
+- f7: CDN servers are also placed at internet exchange points, and the overlay network routes over paths with lower latency and congestion and keeps pools of persistent TCP connections between servers. — UDS pp.170–171
+- f8: The main benefit of a CDN is the underlying network, not the caching, because the internet's core routing protocol, BGP, picks paths mostly by hop count rather than latency or congestion. — UDS pp.169–170
+- f9: The overlay network can also speed up dynamic resources that cannot be cached; the CDN then becomes the application's frontend and shields it against DDoS attacks. — UDS p.171
+- f10: A CDN can have several caching layers; edge clusters form the top layer, and content that is accessed rarely may be missing at the edge, so edge servers must fetch it from the origin. — UDS p.171
+- f11: More edge clusters serve more dispersed clients but lower the cache hit ratio and so raise the load on the origin; intermediary caching clusters in fewer locations, holding a larger fraction of the content, ease this. — UDS pp.171–172
+- f12: CDN providers charge for data transferred in and out of the CDN, and caching infrequently used assets brings no significant benefit, so they can be moved out of the CDN. — SDI1 p.18
+- f13: The cache expiry for time-sensitive content should be neither too long (content may no longer be fresh) nor too short (content is repeatedly reloaded from the origin to the CDN). — SDI1 p.18
+- f14: If the CDN has a temporary outage, clients should detect the problem and request resources from the origin. — SDI1 p.18
+- f15: The vendor's invalidation API can remove a cached object before it expires. To serve a different version, the example adds a version parameter to the URL (image.png?v=2). — SDI1 p.18
+- f16: In the book's video-sharing design, creators upload to original storage. Transcoders fetch the video, save the output to transcoded storage, and the output is distributed to the CDN for playback. — SDI1 pp.225–226
+- f17: A CloudFront estimate at $0.02 per GB, for 5 million users watching 5 videos of 0.3 GB a day, gives $150,000 per day for video streaming. — SDI1 pp.221–222
+- f18: Because video views follow a long-tail distribution, the design serves only the most popular videos from the CDN and others from its own storage servers, and does not distribute regionally popular videos to other regions. — SDI1 pp.239–240
+- f19: With a CDN, static assets are no longer served by the web servers; they are fetched from the CDN for better performance. — SDI1 p.19
+- f20: Because a reverse proxy's cache is shared among clients, it decreases the server's load far more than a client-side cache could. — UDS p.166

@@ -1,0 +1,36 @@
+# Encoding & schema evolution: facts
+
+- f1: Programs keep data in memory as objects and structures, but to write it to a file or send it over a network they must encode it into a self-contained sequence of bytes; the reverse is decoding. — DDIA pp.130–131
+- f2: A rolling upgrade deploys a new version to a few nodes at a time, and users of client-side apps may not install updates for a while, so old and new code and data formats can coexist. — DDIA p.130
+- f3: Backward compatibility means newer code can read data written by older code. — DDIA p.130
+- f4: Forward compatibility means older code can read data written by newer code; it is often harder, because old code must ignore additions it does not know. — DDIA p.130
+- f5: Built-in language serializers such as Java Serializable, Ruby Marshal or Python pickle tie the data to one language. — DDIA p.131
+- f6: Decoding with a language-specific serializer can create arbitrary classes, so untrusted bytes can lead to remote code execution. — DDIA p.131
+- f7: Language-specific serializers often treat versioning and efficiency as afterthoughts, so they are a bad idea for anything but very temporary use. — DDIA p.132
+- f8: JSON, XML and CSV are textual, language-independent and somewhat human-readable. — DDIA p.132
+- f9: JSON does not tell integers from floating-point numbers or specify precision; integers above 2^53 become inaccurate in languages such as JavaScript. — DDIA p.132
+- f10: JSON and XML do not support binary strings, so binary data is usually Base64-encoded. — DDIA p.132
+- f11: JSON and XML have optional schema languages; applications that skip schemas may need extra code to decode values correctly. — DDIA p.133
+- f12: The text formats JSON, XML and CSV serve many jobs well, above all for passing data between separate organizations, where getting everyone to agree on a format counts for more than how elegant or efficient it is. — DDIA p.133
+- f13: Binary JSON variants without a schema still have to store every field name inside the encoded data. — DDIA p.133
+- f14: The sample record (a name, a favorite number and two interests) takes 81 bytes as JSON with whitespace removed, and 66 bytes in MessagePack. — DDIA p.134
+- f15: Protocol Buffers and Thrift are binary encodings that require a schema, and their tools generate code from it. — DDIA pp.135–136
+- f16: The encoded bytes of Protocol Buffers and Thrift carry numeric field tags from the schema instead of field names. — DDIA pp.137–138
+- f17: Protocol Buffers encodes the sample record in 33 bytes. — DDIA p.138
+- f18: You can rename a field in the schema, but you cannot change its tag number, because existing data would become invalid. — DDIA p.138
+- f19: You can add a field with a new tag number; old code skips tags it does not recognize, which keeps forward compatibility. — DDIA pp.138–139
+- f20: To stay backward compatible, every field added after the first deployment must be optional or have a default value. — DDIA p.139
+- f21: Only optional fields can be removed, and a removed tag number must never be reused. — DDIA p.139
+- f22: Changing a field's datatype can lose precision or truncate values, for example when old code reads a 64-bit number into a 32-bit variable. — DDIA p.139
+- f23: Avro's schema has no tag numbers, and Avro encodes the sample record in 32 bytes. — DDIA p.140
+- f24: Avro's bytes are only values joined together, with nothing to identify fields or types, so decoding needs the schema they were written with. — DDIA p.141
+- f25: Avro decodes using both the writer's schema and the reader's schema, which need only be compatible; fields are matched by name, unknown writer fields are ignored and missing fields get the reader's default. — DDIA p.142
+- f26: Avro schemas stay compatible only if every field that gets added or deleted has a declared default. — DDIA p.142
+- f27: An Avro reader gets the writer's schema from context: once at the start of a large file, from a version number stored with each database record, or negotiated when a connection is set up. — DDIA pp.143–144
+- f28: Because Avro has no tag numbers, it works well for schemas generated automatically, such as dumping a relational database whose columns change. — DDIA p.144
+- f29: Schema-based binary encodings are compact, document the data, let you check compatibility before deploying and allow code generation in statically typed languages. — DDIA p.146
+- f30: If old code reads a record containing a new field, decodes it into its own objects and writes it back, the unknown field can be lost. — DDIA p.148
+- f31: Data outlives code: years-old records stay in their original encoding unless they are explicitly rewritten. — DDIA p.148
+- f32: Binary data has to be decoded before a human can read it. — DDIA p.157
+- f33: When only your own organization reads the data, you are freer to pick a denser or quicker-to-parse format than the widely shared ones; this hardly matters for small data but matters a lot at terabytes. — DDIA p.133
+- f34: These encoding formats support preserving unknown fields, but application code sometimes has to take care not to drop them. — DDIA p.147

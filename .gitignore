@@ -1,0 +1,9 @@
+node_modules/
+dist/
+*.pdf
+.DS_Store
+app/test-results/
+app/playwright-report/
+review/books/
+review/sdi2-ocr/
+review/

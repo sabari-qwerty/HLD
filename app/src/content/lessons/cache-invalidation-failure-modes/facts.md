@@ -1,0 +1,31 @@
+# Cache invalidation & failure modes: facts
+- f1: A TTL-based expiry policy is a workaround for cache invalidation, which is very hard to do in practice; a cached query result would need invalidating whenever any of the possibly thousands of records it touched changed. — UDS p.211
+- f2: TTL invalidation is simple but blunt: with a five-minute TTL, if the origin changes one second after a fetch, the cache serves out-of-date data for the remaining four minutes and 59 seconds. — BM pp.548–549
+- f3: With notification-based invalidation, the origin emits events such as a stock change so subscribers can invalidate their cached entries, which shrinks the stale window to the time it takes to send and process the notification. — BM pp.550–551
+- f4: Notification-based invalidation is more complex than TTLs because the origin must emit events and subscribers must handle them. A message broker is one option for carrying the events. — BM p.551
+- f5: If no notifications arrive, a subscriber cannot tell whether nothing changed or the mechanism is broken; a heartbeat event sent through the same channel tells subscribers it is still working. — BM pp.551–552
+- f6: Cache inconsistency can happen because the operations that modify the data store and the cache are not in a single transaction. — SDI1 p.15
+- f7: A cache stampede is a cascading failure under very high load: when a popular entry expires, many requests try to recompute it at the same time. — Wikipedia: Cache stampede
+- f8: In a stampede, the parallel recomputations can exhaust shared resources so that each attempt times out, the entry is never re-cached, and the hit rate can drop to zero while the load lasts. — Wikipedia: Cache stampede
+- f9: The article's example: a page that takes 3 seconds to render, requested 10 times a second, has 30 processes recomputing it at once after it expires. — Wikipedia: Cache stampede
+- f10: With locking, only the process that wins a per-key lock recomputes the entry; the others can wait, return a not-found response, or serve the stale copy until the new value is ready. — Wikipedia: Cache stampede
+- f11: Locking adds an extra write per lock and edge cases such as a lock holder failing and choosing the lock's TTL. — Wikipedia: Cache stampede
+- f12: With probabilistic early expiration, each process may recompute the entry shortly before it expires, with the chance rising as expiry approaches, so fewer processes recompute at the same moment. — Wikipedia: Cache stampede
+- f13: External recomputation moves recomputing into a separate process, for example on a schedule or when an entry nears expiry, at the cost of another component to run. — Wikipedia: Cache stampede
+- f14: When clients restart or come online with empty caches, or an object suddenly becomes popular, the origin can be hit with a spike of requests known as a thundering herd. — UDS p.212
+- f15: Clients can reduce a thundering herd by coalescing requests, so that each client has at most one outstanding request to fetch a given object. — UDS p.212
+- f16: When a cache stampede happens during cache access, it is a form of the thundering herd problem. — Wikipedia: Thundering herd problem
+- f17: Even with a uniform hash, a single key accessed much more often than others can overload the node hosting its partition. — UDS p.177
+- f18: A hot key can be split into sub-keys, for example by prepending a random prefix. — UDS p.177
+- f19: Adding a two-digit random number to a hot key spreads its writes across 100 keys, but reads must then fetch and combine all 100, and you must track which keys are split. — DDIA p.219
+- f20: If an external cache goes down, bypassing it and hitting the origin directly can overwhelm an origin not prepared for the surge, causing a cascading failure. — UDS pp.213–214
+- f21: Clients can keep an in-process cache as a defense against the external cache failing, and the origin should be ready to shed requests. — UDS p.214
+- f22: A single cache server is a single point of failure, so multiple cache servers across data centers are recommended, along with overprovisioning memory. — SDI1 p.16
+- f23: With a warm cache only a few requests miss, but when the cache is empty, every request is a costly miss. — SRE ch "Addressing Cascading Failures" § Slow Startup and Cold Caching
+- f24: A new cluster, a cluster returning from maintenance, and a restarted task can all start with a cold or stale cache. — SRE ch "Addressing Cascading Failures" § Slow Startup and Cold Caching
+- f25: A service with a latency cache can sustain its expected load with an empty cache. A service with a capacity cache cannot, so a cache added for speed can become a hard dependency. — SRE ch "Addressing Cascading Failures" § Slow Startup and Cold Caching
+- f26: When bringing load onto a cluster, increase it slowly so the small initial request rate warms the cache before more traffic arrives. — SRE ch "Addressing Cascading Failures" § Slow Startup and Cold Caching
+- f27: Less RAM can lower cache hit rates, sending more requests to backends and possibly overloading them. — SRE ch "Addressing Cascading Failures" § Memory
+- f28: LevelDB keeps Bloom filters because a Bloom filter can tell that a key does not exist, which saves many unnecessary disk reads for non-existent keys. — DDIA p.99
+- f29: If the origin is temporarily unavailable, returning an object with an expired TTL can be more resilient than returning an error. — UDS p.210
+- f30: A celebrity user with millions of followers can cause a storm of activity on a single key, and hashing does not help because identical keys hash the same. — DDIA p.219

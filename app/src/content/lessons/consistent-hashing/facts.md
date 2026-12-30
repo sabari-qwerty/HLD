@@ -1,0 +1,24 @@
+# Consistent hashing & virtual nodes: facts
+- f1: A common way to balance keys across n cache servers is serverIndex = hash(key) % N, where N is the size of the server pool. — SDI1 p.72
+- f2: hash % N works well while the pool size is fixed and data is spread evenly, but when a server is added or removed the same hash gives different server indexes. — SDI1 p.73
+- f3: When one cache server goes offline under hash % N, most keys are redistributed, not just the offline server's keys, so most clients go to the wrong servers and cause a storm of cache misses. — SDI1 p.74
+- f4: With hash(key) = 123456, the key is on node 6 with 10 nodes (123456 mod 10), must move to node 3 with 11 nodes, and to node 0 with 12 nodes, which makes rebalancing excessively expensive. — DDIA pp.223–224
+- f5: Moving (shuffling) data between partitions is extremely expensive because it uses network bandwidth and other resources; ideally adding a partition moves only K/N keys, where K is the number of keys and N the number of partitions. — UDS p.177
+- f6: Consistent hashing remaps only k/n keys on average when the table is resized, where k is the number of keys and n the number of slots, while in most traditional hash tables nearly all keys are remapped. — SDI1 p.75
+- f7: Joining the two ends of the hash space (for SHA-1, 0 to 2^160 − 1) forms a hash ring, and servers are placed on the ring by hashing their IP or name with the same function. — SDI1 p.75
+- f8: Keys are hashed onto the same ring without any modulo, and a key is stored on the first server found by going clockwise from the key's position. — SDI1 pp.76–77
+- f9: When a server is added, only a fraction of keys move: in SDI1's example only key0 moves to the new server 4 and the other keys stay where they were. — SDI1 p.77
+- f10: When a server is removed, only a small fraction of keys are remapped: in SDI1's example only key1 moves, to server 2. — SDI1 p.78
+- f11: When a server is added, the keys that move lie between the new server and the first server found going anticlockwise from it; those keys move to the new server. — SDI1 p.82
+- f12: In the basic ring, partitions (the hash space between adjacent servers) cannot stay the same size as servers come and go; in SDI1's example removing s1 leaves s2 with a partition twice as large as s0's and s3's. — SDI1 p.79
+- f13: Keys can also be spread unevenly on the basic ring: depending on server positions, most keys can land on one server while others hold none. — SDI1 p.80
+- f14: Virtual nodes fix these problems: each real server appears on the ring as several virtual nodes (for example s0_0, s0_1, s0_2), so each server is responsible for several partitions; SDI1's figure uses 3, and real systems use many more. — SDI1 pp.80–81
+- f15: To look up a key with virtual nodes, go clockwise to the first virtual node, and the key belongs to the real server that virtual node stands for. — SDI1 p.81
+- f16: More virtual nodes give a more balanced distribution; in an experiment SDI1 cites, the standard deviation was about 10% of the mean with 100 virtual nodes and about 5% with 200. — SDI1 p.82
+- f17: More virtual nodes need more space to store data about them, so the count is a tunable trade-off. — SDI1 p.82
+- f18: Consistent hashing lets servers be added and removed automatically with the load, and a server's virtual-node count can be set in proportion to its capacity so bigger servers get more. — SDI1 pp.93–94
+- f19: For replication, walk clockwise from the key's position and choose the first N servers; with virtual nodes, skip duplicates so the N copies sit on N distinct physical servers. — SDI1 p.94
+- f20: DDIA warns that "consistent hashing" is used confusingly, that its random-boundary approach does not work very well for databases and is rarely used in practice, and suggests calling it hash partitioning. — DDIA p.218
+- f21: A fixed number of partitions creates many more partitions than nodes (for example 1,000 partitions on 10 nodes, about 100 each); a new node takes a few partitions from every existing node, and only whole partitions move, never key-to-partition assignments. — DDIA p.224
+- f22: Before version 1.2, Cassandra used consistent hashing with one big range per node; it had poor load distribution and made adding nodes hard, so it was replaced by the fixed-number-of-partitions approach. — DDIA p.226
+- f23: Cassandra and Riak call a partition a vnode. — DDIA p.213

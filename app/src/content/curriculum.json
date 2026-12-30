@@ -1,0 +1,782 @@
+[
+ {
+  "id": 0,
+  "title": "How to Think About Design",
+  "lessons": [
+   {
+    "num": 1,
+    "title": "What is HLD + a 4-step framework (requirements, constraints, design, deep dive)",
+    "slug": "hld-framework",
+    "isNew": false
+   },
+   {
+    "num": 2,
+    "title": "The three goals: reliability, scalability, maintainability + availability in numbers (nines, series vs parallel)",
+    "slug": "the-three-goals",
+    "isNew": false
+   },
+   {
+    "num": 3,
+    "title": "Back-of-the-envelope estimation (QPS, storage, bandwidth)",
+    "slug": "estimation",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 1,
+  "title": "The Life of One Request",
+  "lessons": [
+   {
+    "num": 4,
+    "title": "Life of a web request: DNS \u2192 TCP (vs UDP) \u2192 HTTP \u2192 response",
+    "slug": "request-lifecycle",
+    "isNew": false
+   },
+   {
+    "num": 5,
+    "title": "DNS deep dive: recursive resolution, TTL, caching, anycast, DNS failover",
+    "slug": "dns-deep-dive",
+    "isNew": true
+   },
+   {
+    "num": 6,
+    "title": "Latency vs throughput, percentiles, tail latency",
+    "slug": "latency-throughput",
+    "isNew": false
+   },
+   {
+    "num": 7,
+    "title": "Secure links: TLS/HTTPS",
+    "slug": "secure-links",
+    "isNew": false
+   },
+   {
+    "num": 8,
+    "title": "Encoding & schema evolution (JSON, Protobuf, Avro)",
+    "slug": "encoding-schema-evolution",
+    "isNew": false
+   },
+   {
+    "num": 9,
+    "title": "API styles: REST vs RPC/gRPC vs GraphQL",
+    "slug": "api-styles",
+    "isNew": false
+   },
+   {
+    "num": 10,
+    "title": "API contracts: errors, versioning, cursor vs offset pagination",
+    "slug": "api-contracts",
+    "isNew": true
+   },
+   {
+    "num": 11,
+    "title": "Idempotency keys & safe retries",
+    "slug": "idempotency-keys-safe-retries",
+    "isNew": true
+   },
+   {
+    "num": 12,
+    "title": "Real-time updates: polling, long polling, SSE, WebSocket",
+    "slug": "real-time-updates",
+    "isNew": false
+   },
+   {
+    "num": 13,
+    "title": "Authentication & authorization basics (sessions, tokens, permissions)",
+    "slug": "authentication-authorization-basics",
+    "isNew": true
+   }
+  ]
+ },
+ {
+  "id": 2,
+  "title": "Scaling the App Tier",
+  "lessons": [
+   {
+    "num": 14,
+    "title": "Single server \u2192 separate web tier and DB",
+    "slug": "single-server-to-tiers",
+    "isNew": false
+   },
+   {
+    "num": 15,
+    "title": "Vertical vs horizontal scaling",
+    "slug": "vertical-vs-horizontal-scaling",
+    "isNew": false
+   },
+   {
+    "num": 16,
+    "title": "Load balancing: DNS / L4 / L7, health checks",
+    "slug": "load-balancing",
+    "isNew": false
+   },
+   {
+    "num": 17,
+    "title": "Service discovery",
+    "slug": "service-discovery",
+    "isNew": false
+   },
+   {
+    "num": 18,
+    "title": "Stateless services & session storage",
+    "slug": "stateless-services-session-storage",
+    "isNew": false
+   },
+   {
+    "num": 19,
+    "title": "Caching patterns: cache-aside, read/write-through, write-back, eviction (LRU/LFU)",
+    "slug": "caching-patterns",
+    "isNew": false
+   },
+   {
+    "num": 20,
+    "title": "Cache invalidation & failure modes: stampede/thundering herd, hot keys, penetration, avalanche",
+    "slug": "cache-invalidation-failure-modes",
+    "isNew": true
+   },
+   {
+    "num": 21,
+    "title": "HTTP caching & reverse proxies",
+    "slug": "http-caching-reverse-proxies",
+    "isNew": false
+   },
+   {
+    "num": 22,
+    "title": "CDNs (push vs pull)",
+    "slug": "cdns",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 3,
+  "title": "Storing Data",
+  "lessons": [
+   {
+    "num": 23,
+    "title": "Data models: relational vs document vs graph (SQL vs NoSQL)",
+    "slug": "data-models",
+    "isNew": false
+   },
+   {
+    "num": 24,
+    "title": "Data modeling from access patterns: normalize vs denormalize, N+1, schema migrations",
+    "slug": "data-modeling-from-access-patterns",
+    "isNew": true
+   },
+   {
+    "num": 25,
+    "title": "Storage engines: WAL, hash index, LSM-tree/SSTable + compaction, B-tree",
+    "slug": "storage-engines",
+    "isNew": false
+   },
+   {
+    "num": 26,
+    "title": "Indexes (single node)",
+    "slug": "indexes",
+    "isNew": false
+   },
+   {
+    "num": 27,
+    "title": "Probabilistic structures: Bloom filter, HyperLogLog, count-min sketch",
+    "slug": "bloom-filters-sketches",
+    "isNew": true
+   },
+   {
+    "num": 28,
+    "title": "Full-text search & inverted indexes",
+    "slug": "full-text-search",
+    "isNew": true
+   },
+   {
+    "num": 29,
+    "title": "Tries & top-K prefix search",
+    "slug": "tries-autocomplete",
+    "isNew": true
+   },
+   {
+    "num": 30,
+    "title": "Geospatial indexes: geohash, quadtree, S2",
+    "slug": "geospatial-indexes",
+    "isNew": true
+   },
+   {
+    "num": 31,
+    "title": "OLTP vs OLAP, warehouses, star schema, column storage",
+    "slug": "oltp-vs-olap",
+    "isNew": false
+   },
+   {
+    "num": 32,
+    "title": "Blob / object storage",
+    "slug": "blob-object-storage",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 4,
+  "title": "Replication",
+  "lessons": [
+   {
+    "num": 33,
+    "title": "Why distributed is hard: partial failure, unreliable networks, timeouts",
+    "slug": "why-distributed-is-hard",
+    "isNew": false
+   },
+   {
+    "num": 34,
+    "title": "Leader\u2013follower replication, sync vs async, failover & split brain",
+    "slug": "leader-follower-replication",
+    "isNew": false
+   },
+   {
+    "num": 35,
+    "title": "Replication lag: read-your-writes, monotonic reads, consistent prefix",
+    "slug": "replication-lag",
+    "isNew": false
+   },
+   {
+    "num": 36,
+    "title": "Time & ordering: physical, Lamport, vector clocks",
+    "slug": "time-ordering",
+    "isNew": false
+   },
+   {
+    "num": 37,
+    "title": "Multi-leader replication & conflict resolution (LWW, merge)",
+    "slug": "multi-leader-replication",
+    "isNew": false
+   },
+   {
+    "num": 38,
+    "title": "Leaderless replication & quorums (N/R/W) and their limits",
+    "slug": "leaderless-replication-quorums",
+    "isNew": false
+   },
+   {
+    "num": 39,
+    "title": "Dynamo repair: sloppy quorum, hinted handoff, read repair, Merkle-tree anti-entropy",
+    "slug": "dynamo-repair",
+    "isNew": true
+   },
+   {
+    "num": 40,
+    "title": "Gossip, membership & failure detection (heartbeats, phi-accrual)",
+    "slug": "gossip-membership-failure-detection",
+    "isNew": true
+   },
+   {
+    "num": 41,
+    "title": "Multi-region / multi-data-center & geo-routing",
+    "slug": "multi-region",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 5,
+  "title": "Partitioning",
+  "lessons": [
+   {
+    "num": 42,
+    "title": "Sharding: range vs hash",
+    "slug": "sharding",
+    "isNew": false
+   },
+   {
+    "num": 43,
+    "title": "Hot partitions & the celebrity problem (fan-out on write vs read)",
+    "slug": "hot-partitions-the-celebrity-problem",
+    "isNew": true
+   },
+   {
+    "num": 44,
+    "title": "Consistent hashing & virtual nodes",
+    "slug": "consistent-hashing",
+    "isNew": false
+   },
+   {
+    "num": 45,
+    "title": "Secondary indexes across shards (local/scatter-gather vs global)",
+    "slug": "secondary-indexes-across-shards",
+    "isNew": true
+   },
+   {
+    "num": 46,
+    "title": "Rebalancing & request routing",
+    "slug": "rebalancing-request-routing",
+    "isNew": false
+   },
+   {
+    "num": 47,
+    "title": "Unique ID generation (UUID, ticket server, Snowflake)",
+    "slug": "unique-id-generation",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 6,
+  "title": "Transactions & Consistency",
+  "lessons": [
+   {
+    "num": 48,
+    "title": "ACID & transaction boundaries",
+    "slug": "acid-transaction-boundaries",
+    "isNew": false
+   },
+   {
+    "num": 49,
+    "title": "Weak isolation: read committed, snapshot isolation/MVCC, lost updates",
+    "slug": "weak-isolation",
+    "isNew": true
+   },
+   {
+    "num": 50,
+    "title": "Write skew, phantoms & serializability (serial execution, 2PL, SSI)",
+    "slug": "write-skew-phantoms-serializability",
+    "isNew": true
+   },
+   {
+    "num": 51,
+    "title": "Consistency spectrum: linearizable \u2192 sequential \u2192 causal \u2192 eventual",
+    "slug": "consistency-spectrum",
+    "isNew": false
+   },
+   {
+    "num": 52,
+    "title": "CAP theorem: a flagship lesson with a live partition demo",
+    "slug": "cap-theorem",
+    "isNew": true
+   },
+   {
+    "num": 53,
+    "title": "PACELC: latency vs consistency when there is no partition",
+    "slug": "pacelc",
+    "isNew": true
+   },
+   {
+    "num": 54,
+    "title": "Consensus & leader election (Raft), total-order broadcast, ZooKeeper/etcd",
+    "slug": "consensus-leader-election",
+    "isNew": false
+   },
+   {
+    "num": 55,
+    "title": "Distributed locks, leases & fencing tokens (GC pauses, stale leaders)",
+    "slug": "distributed-locks-fencing",
+    "isNew": true
+   },
+   {
+    "num": 56,
+    "title": "Coordination avoidance: CRDTs, causal consistency, CALM",
+    "slug": "coordination-avoidance",
+    "isNew": false
+   },
+   {
+    "num": 57,
+    "title": "Distributed transactions: 2PC",
+    "slug": "distributed-transactions",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 7,
+  "title": "Async Messaging & Data Processing",
+  "lessons": [
+   {
+    "num": 58,
+    "title": "Message queues: why decouple",
+    "slug": "message-queues",
+    "isNew": false
+   },
+   {
+    "num": 59,
+    "title": "Pub/sub & log-based streaming (Kafka-style)",
+    "slug": "pub-sub-log-based-streaming",
+    "isNew": false
+   },
+   {
+    "num": 60,
+    "title": "Delivery guarantees: at-most / at-least / exactly-once",
+    "slug": "delivery-guarantees",
+    "isNew": false
+   },
+   {
+    "num": 61,
+    "title": "Poison messages, visibility timeouts & dead-letter queues",
+    "slug": "dead-letter-queues",
+    "isNew": true
+   },
+   {
+    "num": 62,
+    "title": "Backpressure & bounded queues",
+    "slug": "backpressure-bounded-queues",
+    "isNew": true
+   },
+   {
+    "num": 63,
+    "title": "Transactional outbox",
+    "slug": "transactional-outbox",
+    "isNew": false
+   },
+   {
+    "num": 64,
+    "title": "Sagas: compensation, orchestration vs choreography",
+    "slug": "sagas",
+    "isNew": false
+   },
+   {
+    "num": 65,
+    "title": "Batch processing (MapReduce, dataflow engines)",
+    "slug": "batch-processing",
+    "isNew": false
+   },
+   {
+    "num": 66,
+    "title": "Stream processing: event time, windows, watermarks, late data",
+    "slug": "stream-processing",
+    "isNew": true
+   },
+   {
+    "num": 67,
+    "title": "CDC, materialized views & CQRS",
+    "slug": "cdc-materialized-views-cqrs",
+    "isNew": true
+   },
+   {
+    "num": 68,
+    "title": "Event sourcing & replay",
+    "slug": "event-sourcing-replay",
+    "isNew": true
+   },
+   {
+    "num": 69,
+    "title": "Lambda vs Kappa, unbundling the database",
+    "slug": "lambda-vs-kappa",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 8,
+  "title": "Architecture Styles",
+  "lessons": [
+   {
+    "num": 70,
+    "title": "Architecture characteristics (the \"-ilities\") & trade-off thinking",
+    "slug": "architecture-characteristics",
+    "isNew": false
+   },
+   {
+    "num": 71,
+    "title": "Modularity, coupling, architecture quantum, fitness functions",
+    "slug": "modularity-coupling",
+    "isNew": false
+   },
+   {
+    "num": 72,
+    "title": "Monolithic styles: layered, pipeline, microkernel",
+    "slug": "monolithic-styles",
+    "isNew": false
+   },
+   {
+    "num": 73,
+    "title": "Service-based & microservices: boundaries and data ownership",
+    "slug": "service-based-microservices",
+    "isNew": false
+   },
+   {
+    "num": 74,
+    "title": "API gateway, BFF, sidecars & service mesh",
+    "slug": "api-gateway-service-mesh",
+    "isNew": true
+   },
+   {
+    "num": 75,
+    "title": "Event-driven & space-based architecture",
+    "slug": "event-driven-space-based-architecture",
+    "isNew": false
+   },
+   {
+    "num": 76,
+    "title": "Migrating a monolith: the strangler fig",
+    "slug": "migrating-a-monolith",
+    "isNew": true
+   },
+   {
+    "num": 77,
+    "title": "Multi-tenancy & noisy neighbors (silo / pool / bridge)",
+    "slug": "multi-tenancy-noisy-neighbors",
+    "isNew": true
+   },
+   {
+    "num": 78,
+    "title": "Choosing a style + Architecture Decision Records",
+    "slug": "choosing-a-style-adrs",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 9,
+  "title": "Resiliency",
+  "lessons": [
+   {
+    "num": 79,
+    "title": "Common failure causes & cascading failures",
+    "slug": "cascading-failures",
+    "isNew": false
+   },
+   {
+    "num": 80,
+    "title": "Redundancy & failover",
+    "slug": "redundancy-failover",
+    "isNew": false
+   },
+   {
+    "num": 81,
+    "title": "Backups & disaster recovery: RPO/RTO, point-in-time restore",
+    "slug": "backups-disaster-recovery",
+    "isNew": true
+   },
+   {
+    "num": 82,
+    "title": "Fault isolation: bulkheads, shuffle sharding, cells",
+    "slug": "fault-isolation",
+    "isNew": false
+   },
+   {
+    "num": 83,
+    "title": "Timeouts, retries (backoff + jitter), circuit breakers",
+    "slug": "timeouts-retries",
+    "isNew": false
+   },
+   {
+    "num": 84,
+    "title": "Rate-limiting algorithms: token/leaky bucket, fixed/sliding window",
+    "slug": "rate-limiting-algorithms",
+    "isNew": true
+   },
+   {
+    "num": 85,
+    "title": "Load shedding, load leveling, constant work",
+    "slug": "load-shedding",
+    "isNew": false
+   },
+   {
+    "num": 86,
+    "title": "Control plane vs data plane & static stability",
+    "slug": "control-plane-data-plane",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 10,
+  "title": "Security & Operations",
+  "lessons": [
+   {
+    "num": 87,
+    "title": "Security deep dive: OAuth/OIDC/JWT, mTLS, secrets/KMS, encryption at rest, WAF/DDoS",
+    "slug": "security-deep-dive",
+    "isNew": true
+   },
+   {
+    "num": 88,
+    "title": "Testing strategies + chaos engineering",
+    "slug": "testing-chaos",
+    "isNew": false
+   },
+   {
+    "num": 89,
+    "title": "CI/CD, safe rollouts & rollbacks",
+    "slug": "ci-cd-rollouts",
+    "isNew": false
+   },
+   {
+    "num": 90,
+    "title": "Monitoring: metrics, SLIs/SLOs, error budgets, alerting, on-call",
+    "slug": "monitoring",
+    "isNew": false
+   },
+   {
+    "num": 91,
+    "title": "Observability: logs, traces",
+    "slug": "observability",
+    "isNew": false
+   },
+   {
+    "num": 92,
+    "title": "Cost & capacity modeling (FinOps, storage tiering, egress)",
+    "slug": "cost-capacity-modeling",
+    "isNew": true
+   }
+  ]
+ },
+ {
+  "id": 11,
+  "title": "Case Studies, Beginner \u2192 Advanced",
+  "lessons": [
+   {
+    "num": 93,
+    "title": "URL shortener",
+    "slug": "url-shortener",
+    "isNew": false
+   },
+   {
+    "num": 94,
+    "title": "Rate limiter",
+    "slug": "rate-limiter",
+    "isNew": false
+   },
+   {
+    "num": 95,
+    "title": "Unique ID generator",
+    "slug": "unique-id-generator",
+    "isNew": false
+   },
+   {
+    "num": 96,
+    "title": "Notification system",
+    "slug": "notification-system",
+    "isNew": false
+   },
+   {
+    "num": 97,
+    "title": "Key-value store",
+    "slug": "key-value-store",
+    "isNew": false
+   },
+   {
+    "num": 98,
+    "title": "Web crawler",
+    "slug": "web-crawler",
+    "isNew": false
+   },
+   {
+    "num": 99,
+    "title": "News feed",
+    "slug": "news-feed",
+    "isNew": false
+   },
+   {
+    "num": 100,
+    "title": "Chat system",
+    "slug": "chat-system",
+    "isNew": false
+   },
+   {
+    "num": 101,
+    "title": "Search autocomplete",
+    "slug": "search-autocomplete",
+    "isNew": false
+   },
+   {
+    "num": 102,
+    "title": "Proximity service",
+    "slug": "proximity-service",
+    "isNew": false
+   },
+   {
+    "num": 103,
+    "title": "Nearby friends",
+    "slug": "nearby-friends",
+    "isNew": false
+   },
+   {
+    "num": 104,
+    "title": "YouTube",
+    "slug": "youtube",
+    "isNew": false
+   },
+   {
+    "num": 105,
+    "title": "Google Drive",
+    "slug": "google-drive",
+    "isNew": false
+   },
+   {
+    "num": 106,
+    "title": "Google Maps",
+    "slug": "google-maps",
+    "isNew": false
+   },
+   {
+    "num": 107,
+    "title": "Distributed message queue",
+    "slug": "distributed-message-queue",
+    "isNew": false
+   },
+   {
+    "num": 108,
+    "title": "Metrics monitoring & alerting",
+    "slug": "metrics-monitoring-alerting",
+    "isNew": false
+   },
+   {
+    "num": 109,
+    "title": "Ad click event aggregation",
+    "slug": "ad-click-event-aggregation",
+    "isNew": false
+   },
+   {
+    "num": 110,
+    "title": "Hotel reservation",
+    "slug": "hotel-reservation",
+    "isNew": false
+   },
+   {
+    "num": 111,
+    "title": "Distributed email service",
+    "slug": "distributed-email-service",
+    "isNew": false
+   },
+   {
+    "num": 112,
+    "title": "S3-like object storage",
+    "slug": "s3-like-object-storage",
+    "isNew": false
+   },
+   {
+    "num": 113,
+    "title": "Real-time gaming leaderboard",
+    "slug": "real-time-gaming-leaderboard",
+    "isNew": false
+   },
+   {
+    "num": 114,
+    "title": "Payment system (+ double-entry ledger, reconciliation)",
+    "slug": "payment-system",
+    "isNew": false
+   },
+   {
+    "num": 115,
+    "title": "Digital wallet",
+    "slug": "digital-wallet",
+    "isNew": false
+   },
+   {
+    "num": 116,
+    "title": "Stock exchange",
+    "slug": "stock-exchange",
+    "isNew": false
+   }
+  ]
+ },
+ {
+  "id": 12,
+  "title": "Finale",
+  "lessons": [
+   {
+    "num": 117,
+    "title": "Presenting & defending your design: diagramming, risk analysis",
+    "slug": "presenting-your-design",
+    "isNew": false
+   }
+  ]
+ }
+]

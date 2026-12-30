@@ -1,0 +1,27 @@
+# Gossip, membership & failure detection: facts
+- f1: When a request gets no response, the client cannot tell whether the server is very slow, has crashed, or the message was lost in the network. — UDS p.79
+- f2: A client can set a timeout; when it fires, the client treats the server as unavailable and throws an error or retries. — UDS p.79
+- f3: If the timeout is too short the client may wrongly decide the server is unavailable; if it is too long the client wastes time waiting; so a perfect failure detector cannot be built. — UDS p.79
+- f4: A long timeout means a long wait before a node is declared dead; a short timeout detects faults faster but more often declares a node dead when it only had a temporary slowdown, such as a load spike. — DDIA p.295
+- f5: Declaring a node dead too early moves its responsibilities to other nodes, adding load; under high load this can make things worse and even cause a cascading failure in which nodes declare each other dead. — DDIA p.295
+- f6: A heartbeat is a message a process sends to another at regular intervals; if none arrives within a set time, the receiver times out and treats the sender as unavailable, and treats it as available again once heartbeats resume. — UDS p.80
+- f7: A ping is a periodic request to check whether another process is still available; the sender keeps pinging after a timeout so it can notice when the process comes back. — UDS p.80
+- f8: Pings and heartbeats suit processes that interact often and need to act as soon as one becomes unreachable; otherwise detecting failures at communication time can be good enough. — UDS p.80
+- f9: It is not enough to believe a server is down because one other server says so; usually at least two independent sources are required to mark it down. — SDI1 p.99
+- f10: All-to-all multicasting of heartbeats is straightforward but inefficient when there are many servers. — SDI1 p.99
+- f11: In SDI1's gossip protocol, each node keeps a membership list of member IDs and heartbeat counters, increments its own counter periodically, and sends heartbeats to a set of random nodes, which pass them on to others. — SDI1 p.100
+- f12: When a node receives heartbeats it updates its membership list; a member whose heartbeat counter has not increased for longer than a set period is considered offline. — SDI1 p.100
+- f13: In SDI1's example, node s0 notices that s2's heartbeat counter has not increased for a long time and gossips s2's info to random nodes; once other nodes confirm it, s2 is marked down and that news spreads to other nodes. — SDI1 p.101
+- f14: Eager reliable broadcast, where each process retransmits a message to the whole group, needs N² messages for a group of N processes. — UDS p.115
+- f15: A gossip broadcast protocol retransmits a message only to a random subset of processes; it is probabilistic, so delivery to every process is not guaranteed, but the chance of a miss can be made negligible by tuning its parameters. — UDS p.115
+- f16: Gossip protocols are particularly useful for broadcasting to a large number of processes, where a deterministic protocol would not scale. — UDS p.115
+- f17: In the one-peer gossip variant, each machine periodically picks one random peer and shares its rumors. In the office analogy, the number of people who have heard the rumor roughly doubles per round when exchanges reach new people. — Wikipedia: Gossip protocol
+- f18: Without bounded network delays, timeouts can only be chosen experimentally by measuring round-trip time distributions, trading failure-detection delay against the risk of premature timeouts. — DDIA pp.295–298
+- f19: Instead of a fixed timeout, a system can continually measure response times and their variability (jitter) and adjust timeouts automatically; a Phi Accrual failure detector does this and is used, for example, in Akka and Cassandra. — DDIA p.298
+- f20: The Phi Accrual failure detector was described by Hayashibara, Défago, Yared and Katayama in a 2004 JAIST technical report. — DDIA p.327
+- f21: In SDI1's chat presence design, an online client sends a heartbeat to the presence servers periodically, and the user is online only while heartbeats keep arriving within x seconds. — SDI1 p.195
+- f22: SDI1's example sends a heartbeat every 5 seconds and uses x = 30 seconds, a number it says was chosen arbitrarily to show the logic. — SDI1 p.195
+- f23: Marking a user offline on every disconnect makes the presence indicator flicker, because users often drop and reconnect quickly, for example while going through a tunnel. — SDI1 p.195
+- f24: In a partial failure, some parts of a distributed system are broken in unpredictable ways while other parts keep working. — DDIA p.289
+- f25: A process does not have to wait until it sends a message to learn that a destination is unreachable; it can proactively keep a list of available processes using pings or heartbeats. — UDS p.79
+- f26: In event dissemination gossip, the gossip happens periodically rather than being triggered by events, so there can be high latency between an event and its delivery. — Wikipedia: Gossip protocol

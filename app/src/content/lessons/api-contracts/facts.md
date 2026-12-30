@@ -1,0 +1,13 @@
+# API contracts: facts
+- f1: An API contract specifies the behavior and data that a service and its client agree on. — FoSA p.107
+- f2: HTTP 400 can indicate that the server rejected invalid client input. Because the fault lies in the request, sending it again unchanged usually fails the same way, so it should not be retried. — UDS p.60
+- f3: HTTP 503 can indicate that a service is temporarily unable to handle a request. — UDS p.61
+- f4: OpenAPI can document endpoints, methods, response status codes, and resource schemas. — UDS p.62
+- f5: Adding a field to a JSON response usually preserves compatibility when existing clients can ignore the new field. — DDIA p.154
+- f6: A provider can run incompatible API versions side by side and put the version in the request URL. — DDIA p.154
+- f7: An offset selects the start of a page by skipping that many rows in the ordered results. — Wikipedia: Select (SQL) § Limiting result rows; PostgreSQL SELECT documentation § LIMIT Clause
+- f8: An offset in a page link can let a reader jump directly to another page. — Wikipedia: Pagination § Pagination in electronic display
+- f9: A continuation-based API returns a value the client sends back to ask for the next batch; the client should not change that value or depend on what is inside it. — Docs: MediaWiki Action API, API:Continue (lead, § Example 1: Continuing allcategories and § Example 3)
+- f10: A large offset may be inefficient in PostgreSQL because it still computes the skipped rows. — Docs: PostgreSQL § 7.6 LIMIT and OFFSET
+- f11: A page query can resume by comparing a unique sort key with the last row on the previous page. — Wikipedia: Select (SQL) § Rows Pagination, Method with filter
+- f12: Changing a field's type in a message schema, for example from string to number, is a breaking change that makes clients' old deserialization fail. — UDS p.64

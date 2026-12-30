@@ -1,0 +1,23 @@
+# Vertical vs horizontal scaling: facts
+- f1: Vertical scaling ("scale up") means adding more power, such as CPU and RAM, to a server; horizontal scaling ("scale out") means adding more servers to the pool of resources. — SDI1 p.9
+- f2: When traffic is low, vertical scaling is a great option, and its main advantage is simplicity. — SDI1 p.9
+- f3: Vertical scaling has a hard limit: you cannot add unlimited CPU and memory to a single server. — SDI1 p.9
+- f4: Vertical scaling gives no failover or redundancy: if the one server goes down, the website or app goes down with it. — SDI1 p.9
+- f5: Horizontal scaling is more desirable for large-scale applications because of the limits of vertical scaling. — SDI1 p.9
+- f6: Scaling up can mean more cores for more threads, more disks for disk throughput, more NICs for network throughput, SSDs for lower random-access latency, or more memory to reduce page faults. — UDS pp.158–159
+- f7: The application must be able to use the extra hardware: adding more cores to a single-threaded application will not make much difference. — UDS p.159
+- f8: Once the hardware is maxed out, the application hits a hard physical limit that no amount of money can overcome. — UDS p.159
+- f9: A machine with twice the CPUs, RAM and disk typically costs significantly more than twice as much, and because of bottlenecks it cannot necessarily handle twice the load. — DDIA p.164
+- f10: Powerful database servers are much more expensive, so the overall cost of vertical scaling is high. — SDI1 p.28
+- f11: The book cites Amazon RDS as an example of a database server with 24 TB of RAM. It also notes that in 2013 Stack Overflow had over 10 million monthly unique visitors and one master database. — SDI1 p.28
+- f12: In a shared-nothing (horizontal) architecture each node uses its own CPUs, RAM and disks, coordination happens in software over an ordinary network, and no special hardware is required. — DDIA p.164
+- f13: A system that can run on a single machine is often simpler, but high-end machines get very expensive, so very intensive workloads often cannot avoid scaling out. — DDIA p.37
+- f14: Good architectures usually mix approaches; for example, several fairly powerful machines can be simpler and cheaper than many small virtual machines. — DDIA p.37
+- f15: Distributing stateless services across machines is fairly straightforward, but taking a stateful data system from one node to a distributed setup can add a lot of complexity. — DDIA p.38
+- f16: Common wisdom until recently was to keep a database on a single node (scale up) until cost or high-availability needs force it to be distributed. — DDIA p.38
+- f17: Elastic systems add computing resources automatically when load increases; manually scaled systems are simpler and may have fewer operational surprises. — DDIA p.37
+- f18: The theory behind scaling out is that if one server has a certain capacity, two servers should in theory have twice that capacity. — UDS p.187
+- f19: Scaling out a stateless app is straightforward if its dependencies can scale too. A stateful data store that replicates state across nodes needs coordination, which adds complexity. — UDS p.187
+- f21: After a load balancer and a second web server are added, the web tier has failover: if server 1 goes offline, traffic is routed to server 2. — SDI1 p.10
+- f22: When a web server reaches its load limit, users may get slower responses or fail to connect. — SDI1 p.9
+- f20: Shared-nothing systems usually add complexity for applications, and in some cases a simple single-threaded program can perform significantly better than a cluster with over 100 CPU cores. — DDIA p.165

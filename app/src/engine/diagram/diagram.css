@@ -1,0 +1,83 @@
+.diagram-canvas {
+  background-image:
+    repeating-linear-gradient(28deg, transparent 0 15px, var(--color-grid) 15px 16px),
+    repeating-linear-gradient(-28deg, transparent 0 15px, var(--color-grid) 15px 16px);
+}
+
+.diagram-canvas .react-flow {
+  --xy-background-color: transparent;
+  --xy-attribution-background-color: var(--color-canvas);
+}
+
+.diagram-canvas .react-flow__attribution a {
+  color: var(--color-ink-2);
+}
+
+.diagram-canvas .react-flow__pane {
+  touch-action: pan-y;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .diagram-node-enter {
+    animation: diagram-enter 320ms ease-out both;
+  }
+
+  .diagram-node-shake {
+    animation: diagram-shake 380ms ease-out;
+  }
+
+  .diagram-node-slow {
+    animation: diagram-pulse 1.55s ease-in-out infinite;
+  }
+
+  .diagram-edge-dash {
+    animation: diagram-dash 1.25s linear infinite;
+  }
+
+  .diagram-edge-pulse {
+    animation: diagram-edge-pulse 1.4s ease-in-out infinite;
+  }
+
+  .diagram-canvas[data-paused='true'] :is(.diagram-edge-dash, .diagram-edge-pulse) {
+    animation-play-state: paused;
+  }
+}
+
+@keyframes diagram-enter {
+  from {
+    opacity: 0.45;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes diagram-shake {
+  25%,
+  75% {
+    transform: translateX(-4px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes diagram-pulse {
+  50% {
+    filter: drop-shadow(0 0 7px var(--color-amber));
+  }
+}
+
+@keyframes diagram-dash {
+  to {
+    stroke-dashoffset: -48;
+  }
+}
+
+@keyframes diagram-edge-pulse {
+  50% {
+    stroke-opacity: 0.65;
+  }
+}

@@ -1,0 +1,27 @@
+# Replication lag: facts
+- f1: For mostly-read workloads you can create many followers and spread reads across them, which takes load off the leader and lets a nearby replica serve reads. — DDIA p.177
+- f2: This read-scaling setup only realistically works with asynchronous replication, because synchronously replicating to all followers would let a single node failure or network outage stop all writes. — DDIA p.177
+- f3: Reading from an asynchronous follower that has fallen behind can return outdated data, so the same query on the leader and on a follower at the same time may give different results. — DDIA p.177
+- f4: If you stop writing and wait, followers eventually catch up with the leader; this effect is called eventual consistency. — DDIA p.177
+- f5: "Eventually" is deliberately vague: there is no limit to how far a replica can fall behind. — DDIA p.177
+- f6: Replication lag is the delay between a write on the leader and its appearance on a follower; normally it may be a fraction of a second, but near capacity or during network problems it can grow to several seconds or minutes. — DDIA p.177
+- f7: If a user views data shortly after writing it, and the read goes to a follower the write has not reached yet, it looks to the user as if their data was lost. — DDIA p.178
+- f8: Read-after-write consistency, also called read-your-writes, guarantees that a user who reloads the page always sees the updates they submitted themselves; it promises nothing about other users' updates. — DDIA p.178
+- f9: One way to get read-your-writes is to read anything the user may have modified from the leader, for example always reading the user's own profile from the leader and other users' profiles from followers. — DDIA pp.178–179
+- f10: If most things are editable by the user, reading them all from the leader would cancel the benefit of read scaling. — DDIA p.179
+- f11: Other rules are possible: read from the leader for one minute after the user's last update, or stop sending queries to any follower more than one minute behind the leader. — DDIA p.179
+- f12: The client can remember the timestamp of its latest write, and the system makes sure the replica serving that user's reads has caught up at least to that point; otherwise another replica serves the read or the query waits. — DDIA p.179
+- f13: That timestamp can be a logical one, such as a log sequence number, or the system clock, in which case clock synchronization becomes critical. — DDIA p.179
+- f14: For cross-device read-your-writes based on the last write position, centralize that position so one device can account for writes made on another. — DDIA p.179
+- f15: If a user makes the same query twice, first to a follower with little lag and then to one with more lag, a comment can appear and then disappear, so time seems to go backwards; this is likely when each page refresh goes to a random server. — DDIA p.180
+- f16: Monotonic reads guarantee that a user who makes several reads in sequence will not read older data after having read newer data, although they may still see an old value; it is weaker than strong consistency but stronger than eventual consistency. — DDIA p.180
+- f17: One way to get monotonic reads is to have each user always read from the same replica, for example chosen by a hash of the user ID instead of at random. — DDIA p.180
+- f18: If two writes are causally related, such as a question and its answer, and they travel through followers with different lag, an observer can see the answer before the question. — DDIA pp.181–182
+- f19: Consistent prefix reads guarantee that if a sequence of writes happens in a certain order, anyone reading them sees them in that same order. — DDIA p.182
+- f20: This is a particular problem in partitioned (sharded) databases, when partitions operate independently and there is no global write order; a database that applies all writes in one order always gives consistent prefixes. — DDIA p.182
+- f21: One fix is to write causally related writes to the same partition, though some applications cannot do that efficiently. — DDIA p.182
+- f22: With an eventually consistent system, ask how the application behaves if lag grows to minutes or hours; if that is a bad experience, design for a stronger guarantee such as read-after-write. — DDIA pp.182–183
+- f23: Pretending replication is synchronous when it is actually asynchronous leads to problems later. — DDIA p.183
+- f24: An application can offer a stronger guarantee than the database, for example by doing some reads on the leader, but this adds complexity and is easy to get wrong. — DDIA p.183
+- f25: Summary of the three guarantees: read-after-write means users always see data they submitted; monotonic reads means they never see an earlier state after a later one; consistent prefix means they see data in a causally sensible order, such as a question before its reply. — DDIA p.209
+- f26: If a follower becomes unavailable, a client pinned to it loses access to the store. — UDS p.105

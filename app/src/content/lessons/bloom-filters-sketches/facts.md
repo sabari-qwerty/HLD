@@ -1,0 +1,23 @@
+# Probabilistic structures: Bloom filter, HyperLogLog, count-min sketch: facts
+- f1: A web crawler's "URL Seen?" component tracks URLs already visited or already in the frontier, so the same URL is not added many times, which could raise server load and cause infinite loops. — SDI1 p.138
+- f2: A Bloom filter or a hash table is a common way to implement the "URL Seen?" component. — SDI1 p.138
+- f3: In a URL shortener, querying the database for every request to check whether a short URL already exists is expensive, and a Bloom filter can improve performance. — SDI1 p.126
+- f4: A Bloom filter is a space-efficient probabilistic technique for testing whether an element is a member of a set. — SDI1 p.126
+- f5: A Bloom filter query returns either "possibly in set" or "definitely not in set": false positives are possible, false negatives are not. — Wikipedia: Bloom filter (lead)
+- f6: Bloom proposed the technique for cases where error-free hashing would need an impractically large amount of memory. — Wikipedia: Bloom filter (lead)
+- f7: An empty Bloom filter is an array of m bits set to 0 with k hash functions; adding an element hashes it with all k functions and sets those k bits to 1. — Wikipedia: Bloom filter § Algorithm description
+- f8: To test an element, check its k bit positions: if any bit is 0 the element is definitely not in the set; if all are 1 it is either in the set or a false positive. — Wikipedia: Bloom filter § Algorithm description
+- f9: A Bloom filter sized for its expected item count and using a suitable number of hash functions can target about a 1% false-positive rate with fewer than 10 bits per item. — Wikipedia: Bloom filter § Optimal number of hash functions
+- f10: Elements cannot be removed from a simple Bloom filter (a counting variant addresses this), and the more items are added, the higher the probability of false positives. — Wikipedia: Bloom filter (lead)
+- f11: In a key-value store's read path, when the key is not in memory, the system checks a Bloom filter to find which SSTables might contain the key. — SDI1 pp.106–107
+- f12: LevelDB keeps Bloom filters so that lookups of keys that do not exist skip many unnecessary disk reads. — DDIA p.99
+- f13: Counting distinct elements exactly needs memory proportional to the number of distinct elements, while probabilistic estimators such as HyperLogLog use far less memory but only approximate the count. — Wikipedia: HyperLogLog (lead)
+- f14: HyperLogLog can estimate more than 10^9 distinct elements with a typical standard error of 2% using 1.5 kB of memory. — Wikipedia: HyperLogLog (lead)
+- f15: HyperLogLog hashes each element and estimates the count from the maximum number of leading zeros seen (a maximum of n suggests about 2^n distinct elements); it splits elements into many subsets (registers) and combines them with a harmonic mean to reduce variance. — Wikipedia: HyperLogLog § Algorithm
+- f16: HyperLogLog supports add, count, and merge. Merging compatible sketches combines their corresponding registers to estimate the number of distinct items in the union. — Wikipedia: HyperLogLog § Operations
+- f17: A count-min sketch is a frequency table for events in a stream that uses sub-linear space, at the cost of overcounting some events because of hash collisions. — Wikipedia: Count–min sketch (lead)
+- f18: A count-min sketch is a two-dimensional array of d rows and w columns with one hash function per row; each new event increments one counter in every row. — Wikipedia: Count–min sketch § Data structure
+- f19: A count-min sketch estimates an event's count as the smallest of its counters across the rows, and that estimate is never lower than the true count. — Wikipedia: Count–min sketch § Point Query
+- f20: Count-min sketches with the same dimensions and corresponding row hash functions can be summed cell by cell to sketch the combined stream. — Wikipedia: Count–min sketch §§ Data structure, Merging Streams
+- f21: Stream analytics systems sometimes use probabilistic algorithms such as Bloom filters and HyperLogLog, which give approximate results but need significantly less memory than exact algorithms. — DDIA p.472
+- f22: Stream processing is not inherently approximate; using approximation algorithms is a choice. — DDIA p.473

@@ -1,0 +1,21 @@
+# Full-text search & inverted indexes: facts
+
+- f1: If a lookup has to scan the whole database file, its cost is O(n): doubling the number of records doubles the lookup time. — DDIA p.91
+- f2: Well-chosen indexes speed up reads, but every index slows down writes because it must be updated on each write. An ordinary key index can locate the value for a particular key. — DDIA p.91
+- f3: A full-text index is a key-value structure where the key is a word (a term) and the value is the IDs of all documents containing it (the postings list). — DDIA p.99
+- f4: At its core, full-text search takes a word from a query and finds all documents (such as web pages or product descriptions) that mention it. — DDIA p.99
+- f5: Lucene, used by Elasticsearch and Solr, keeps its term-to-postings mapping in SSTable-like sorted files that are merged in the background. — DDIA p.99
+- f6: A real search index needs more than term dictionary and postings: extra data to rank results by relevance, correct misspellings and resolve synonyms. — DDIA p.421
+- f7: To add, remove or update documents, Lucene writes new segment files and merges and compacts them asynchronously in the background. — DDIA pp.421–422
+- f9: Lucene can search for words within an edit distance; a distance of 1 means one letter was added, removed or replaced. — DDIA p.107
+- f10: With dual writes to a database and a search index, concurrent writes can be applied in different orders, leaving the two permanently inconsistent without any error. — DDIA p.460
+- f11: Change data capture can apply a database's changes to a search index in the same order they were written, so the index matches the database. — DDIA p.461
+- f12: A document-partitioned (local) index generally sends a search to all partitions unless it can route the query to a subset. Scatter/gather is prone to tail latency amplification, and Elasticsearch uses document-partitioned indexes. — DDIA p.221
+- f13: A term-partitioned (global) index routes a single-term lookup to the partition holding that term. A multi-term query can contact several partitions, and a single document write may update several partitions. — DDIA p.222
+- f14: An inverted index enables fast full-text searches at the cost of extra processing when a document is added. — Wikipedia: Inverted index
+- f15: A word-level inverted index also stores the positions of each word in a document, which supports phrase searches but needs more space and processing to build. — Wikipedia: Inverted index
+- f16: A tf–idf weight is high when a term is frequent in the document and rare across the collection, so the weights tend to filter out common terms. — Wikipedia: Tf–idf
+- f17: BM25 is a tf–idf-like ranking function used by search engines; it scores a document using how often each query term appears in it, the document's length compared to the average length, and each term's inverse document frequency. — Wikipedia: Okapi BM25
+- f18: BM25 is a bag-of-words function: it ignores how close the query terms are to each other in the document. — Wikipedia: Okapi BM25
+- f19: Full-text search is a kind of data model that is often used alongside databases. — DDIA p.85
+- f20: The name "term" comes from full-text indexes, where the terms are all the words that occur in a document. — DDIA p.222

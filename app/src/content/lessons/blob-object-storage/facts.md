@@ -1,0 +1,25 @@
+# Blob / object storage: facts
+- f1: In the book's single-server file service, one web server handles uploads and downloads, a MySQL database tracks metadata, and uploaded files are stored in a directory called drive/ on the server with 1 TB of space. — SDI1 p.248
+- f2: As more files are uploaded, the single server runs low (only 10 MB left), users can no longer upload, and the first fix that comes to mind is sharding the files across several storage servers by user_id. After sharding, uploads can resume. — SDI1 pp.249–250
+- f3: Even after sharding, the team still worries about losing data if a storage server goes down, which leads them to look at Amazon S3. — SDI1 p.250
+- f4: Building scalable blob storage is extremely complex and costly; even large companies such as Netflix lean on cloud services instead of building everything themselves. — SDI1 p.223
+- f5: A server's local disks can hold only so many images and videos; a managed file store such as AWS S3 or Azure Blob Storage can store large static files instead. — UDS p.181
+- f6: Managed file stores are scalable, highly available, and offer strong durability guarantees. — UDS p.181
+- f7: Object storage stores data as objects in a flat structure with no directory hierarchy, usually accessed through a RESTful API. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f8: In the book's S3-like design, a bucket is a logical container for objects with a globally unique name; an object holds its data (payload) plus metadata, a set of name-value pairs describing it. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f9: Each bucket and object is identified by a URI. In the book's S3-like API, HTTP PUT uploads object data and HTTP GET retrieves it using the object URI. The URI is the key and the object data is the value. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f10: Objects are immutable: you can delete one or replace it entirely with a new version, but you cannot make incremental changes to it. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f11: Object data is typically written once and read many times; research at LinkedIn found 95% of requests were reads. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f12: Object storage deliberately gives up performance for high durability, vast scale and low cost; it targets relatively cold data, is mainly used for archival and backup, and is relatively slow compared with block and file storage. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f13: Block storage suits virtual machines and high-performance applications such as databases; object storage suits binary and unstructured data. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f14: The design separates a metadata store (mutable data, mapping object names to IDs) from a data store (immutable object data), so the two can be built and optimized independently. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f15: In Azure Storage, the partition layer keeps an index of all files with their metadata and a pointer to where the data lives in the stream layer. — UDS p.184
+- f16: In Azure Storage's stream layer, writes to extents are replicated synchronously across storage servers using chain replication. — UDS p.183
+- f17: Amazon S3 supports same-region and cross-region replication; storing redundant copies in several regions guards against data loss and keeps files available. — SDI1 p.250
+- f18: Pre-signed URLs help make sure only authorized users upload, and only to the right location. — SDI1 p.238
+- f19: In the pre-signed upload flow, the client asks the API servers for a pre-signed URL that grants access to the object named in the URL, then uploads the file directly with that URL. — SDI1 p.239
+- f20: "Pre-signed URL" is the Amazon S3 term; Azure Blob Storage offers the same feature under the name "Shared Access Signature". — SDI1 p.239
+- f21: A file in a managed store can be made readable by anyone who knows its URL, so a CDN can point straight at it, offloading both storing and serving static files. — UDS p.181
+- f22: Cold storage such as Amazon S3 Glacier is much cheaper than S3 and suits data that has not been touched for months or years. — SDI1 p.260
+- f23: The S3 Standard-Infrequent Access storage class is designed for 99.999999999% durability of objects and 99.9% availability. — SDI2 p.25 (ch25 S3-like Object Storage)
+- f24: In the video upload design, uploading the actual file and updating its metadata (URL, size, format, user info) run as two processes in parallel, with metadata kept in a separate metadata database. — SDI1 pp.224–225

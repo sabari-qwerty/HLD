@@ -1,0 +1,74 @@
+/* Design tokens: warm paper / isometric look, modelled on designedtoscale.app.
+   See design/UI_SPEC.md and design/ref-*.png. Components use ONLY these tokens via Tailwind. */
+@import 'tailwindcss';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+@import '@fontsource/jetbrains-mono/800.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+@theme {
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: 'JetBrains Mono', ui-monospace, monospace; /* reference uses mono everywhere */
+
+  --color-page: #f1e8dd;        /* app background */
+  --color-panel: #f7f2ec;       /* cards / panels */
+  --color-panel-2: #fbf7f1;     /* inner tiles */
+  --color-canvas: #ebefed;      /* diagram canvas */
+  --color-grid: #d9dfdc;        /* isometric grid lines */
+  --color-ink: #2a221b;         /* primary text */
+  --color-ink-2: #6b5d50;       /* secondary text */
+  --color-line: #2a221b;        /* thick outlines (pills, buttons) */
+  --color-border: #e2d6c6;      /* soft borders */
+
+  --color-accent: #cfe3b5;      /* active green (current lesson, Next button) */
+  --color-accent-ink: #3b5a23;
+  --color-accent-strong: #6f9a4a;
+  --color-amber: #f9c98c;       /* Books / unlock card */
+  --color-amber-2: #fde3bf;
+  --color-lavender: #e3dcf5;    /* "10 steps" chip */
+  --color-sky: #d6e6f5;         /* "TECHNIQUE" badge */
+  --color-good: #e1ead3;        /* "Good to know" callout */
+  --color-warn: #f7d9c4;
+  --color-bad: #e9a3a3;         /* failed node / error edge */
+
+  --color-req: #e9a86b;         /* request packets (orange) */
+  --color-res: #8fbf7a;         /* response packets (green) */
+  --color-hs: #ffffff;          /* handshake packets (white, ringed) */
+  --color-repl: #8aa8d6;
+  --color-async: #b18ad6;
+
+  --radius-card: 14px;
+  --radius-pill: 10px;
+  --shadow-hard: 2px 2px 0 0 var(--color-line);
+}
+
+[data-theme='dark'] {
+  --color-page: #211e1a;
+  --color-panel: #2b2621;
+  --color-panel-2: #322c26;
+  --color-canvas: #2c4045;
+  --color-grid: #36505a;
+  --color-ink: #f1e8dd;
+  --color-ink-2: #b8ab9b;
+  --color-line: #e9dfd2;
+  --color-border: #3d362e;
+  --color-accent: #4f5b38;
+  --color-accent-ink: #dfe9c8;
+  --color-accent-strong: #9fc26f;
+  --color-amber: #f9c98c;
+  --color-amber-2: #5a4630;
+  --color-lavender: #483462;
+  --color-sky: #2e4560;
+  --color-good: #3e4b2a;
+  --color-warn: #5a3c2a;
+  --color-bad: #8a3b3b;
+}
+
+html, body, #root { height: 100%; }
+body {
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+}

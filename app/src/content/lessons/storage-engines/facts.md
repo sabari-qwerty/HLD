@@ -1,0 +1,30 @@
+# Storage engines: WAL, hash index, LSM-tree/SSTable + compaction, B-tree: facts
+- f1: Appending to a file is generally efficient, and many databases use append-only logs. In the example, a newer entry for a key takes precedence over its older entries. — DDIA pp.91, 96
+- f2: Without an index, looking up a key means scanning the whole data file, so the cost of a lookup is O(n): doubling the records doubles the lookup time. — DDIA p.91
+- f3: An index is additional metadata derived from the primary data that helps locate data; it speeds up reads but usually slows down writes, because it must be updated on every write. — DDIA p.91
+- f4: The simplest hash index keeps an in-memory hash map from every key to the byte offset of its value in the data file, updated on every append. — DDIA p.92
+- f5: Bitcask, the default storage engine in Riak, works this way; all keys must fit in RAM, while a value can be loaded from disk with one seek. — DDIA p.92
+- f6: This design suits workloads with many writes per key and not too many distinct keys, such as a play counter for each cat video. — DDIA p.93
+- f7: To avoid running out of disk space, the log is broken into segments, and compaction throws away duplicate keys and keeps only the most recent update for each key. — DDIA p.93
+- f8: A background thread writes merged segments to a new file while the engine keeps serving requests. Reads use the old segments until the new one is ready, then switch over so the old files can be deleted. — DDIA p.93
+- f9: To delete a key, the engine appends a special deletion record (a tombstone) that tells the merging process to discard earlier values for that key. — DDIA p.94
+- f10: Sequential appends and merges are generally much faster than random writes on both hard drives and SSDs, and immutable segment files make crash recovery much simpler. — DDIA p.95
+- f11: A hash index has limits: the hash table must fit in memory (an on-disk hash map is difficult to make perform well), and range queries are not efficient because each key has to be looked up individually. — DDIA p.95
+- f12: A Sorted String Table (SSTable) is a segment whose key-value pairs are sorted by key, with each key appearing only once per merged segment; segments merge like mergesort, even when files are bigger than memory. — DDIA p.96
+- f13: Because an SSTable is sorted, its in-memory index can be sparse, for example one key for every few kilobytes, since a reader can jump to a nearby key and scan forward. — DDIA p.96
+- f14: Writes are added to an in-memory balanced tree called a memtable; when it grows beyond a threshold, typically a few megabytes, it is written to disk as a new SSTable. — DDIA p.98
+- f15: A read checks the memtable first, then the most recent on-disk segment, then older segments, while a background process merges segments and discards overwritten or deleted values. — DDIA p.98
+- f16: If the database crashes, writes still in the memtable are lost, so every write is also appended immediately to a separate log on disk that exists only to restore the memtable and is discarded once the memtable is written out. — DDIA pp.98–99
+- f17: This indexing structure is the Log-Structured Merge-Tree (LSM-tree), used in LevelDB and RocksDB, with similar engines in Cassandra and HBase. — DDIA p.99
+- f18: An LSM-tree can be slow to look up a key that does not exist, because it checks the memtable and then every segment; LevelDB keeps Bloom filters to avoid many of those disk reads. — DDIA p.99
+- f19: Sorted data lets an LSM-tree serve range queries efficiently, and sequential disk writes let it support remarkably high write throughput, and it keeps working well even when the dataset is much bigger than memory; LSM-trees turn random writes into sequential writes on the device. — DDIA pp.99, 104
+- f20: B-trees are the standard index in almost all relational databases; like SSTables they keep keys sorted, but they split the database into fixed-size pages, traditionally 4 kB, and read or write one page at a time. — DDIA p.100
+- f21: A B-tree lookup starts at the root page, whose keys mark the boundaries between the key ranges of its child pages, and follows references down until it reaches a leaf page. — DDIA pp.100–101
+- f22: An internal B-tree page can hold k separator keys and k + 1 child references. DDIA says k is typically in the hundreds. — DDIA p.100
+- f23: A B-tree updates a value by overwriting its page in place; when a page has no room for a new key, it splits into two half-full pages and the parent is updated, which keeps the tree balanced at O(log n) depth. — DDIA p.101
+- f24: A crash during a multi-page update can corrupt a B-tree. B-tree implementations commonly use an append-only write-ahead log (WAL), recording each change before applying it to a page so recovery can restore a consistent state. — DDIA p.102
+- f25: A B-tree writes every piece of data at least twice (once to the WAL and once to the page), while LSM-trees rewrite data during background merging; one database write causing several disk writes is called write amplification. — DDIA p.102
+- f26: As a rule of thumb, LSM-trees are typically faster for writes and B-trees are thought to be faster for reads, but benchmarks are often inconclusive and sensitive to the workload. — DDIA p.104
+- f27: Compaction can make a request wait for the disk, so response times at high percentiles in log-structured engines can be quite high, while B-trees can be more predictable. — DDIA p.104
+- f28: In a B-tree each key exists in exactly one place, which makes it attractive for strong transactional semantics because range locks can be attached directly to the tree. — DDIA p.104
+- f29: There is no quick rule for choosing between B-trees and LSM-trees, so it is worth testing with your own workload. — DDIA p.104

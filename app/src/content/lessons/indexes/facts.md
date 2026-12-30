@@ -1,0 +1,18 @@
+# Indexes (single node): facts
+- f1: Without an index, finding a key means scanning the whole data file, so lookup cost is O(n) and doubling the records doubles the lookup time. — DDIA p.91
+- f2: An index is an additional structure derived from the primary data; adding or removing an index does not change the data, only the performance of queries. — DDIA p.91
+- f3: Every index slows down writes because it must be updated on every write, so databases do not index everything by default; the developer or administrator picks indexes from the application's typical query patterns. — DDIA p.91
+- f4: A primary key uniquely identifies one row, and the primary key index is used to resolve references to that row. — DDIA p.104
+- f5: Secondary indexes are created with the CREATE INDEX command and are often crucial for efficient joins; for example, an index on the user_id columns finds all rows belonging to the same user. — DDIA p.104
+- f6: A secondary index can have multiple rows for the same key. It can store a list of matching row identifiers for each key or append a row identifier to each key. — DDIA p.105
+- f7: Both B-trees and log-structured indexes can be used as secondary indexes. — DDIA p.105
+- f8: An index value can be the row itself or a reference to a row stored elsewhere in a heap file; the heap file keeps the data in one place, so several secondary indexes do not duplicate it. — DDIA p.105
+- f9: A clustered index stores the row directly inside the index to avoid the extra hop to the heap file; in MySQL's InnoDB the primary key is always a clustered index and secondary indexes refer to the primary key. — DDIA p.105
+- f10: A covering index stores some of a table's columns inside the index, so some queries can be answered from the index alone. — DDIA p.105
+- f11: Clustered and covering indexes can speed up reads, but they need additional storage, can add overhead on writes, and need extra effort to keep the duplicated data consistent. — DDIA p.105
+- f12: A concatenated index combines several fields into one key in a defined order; like a phone book indexed by (lastname, firstname), it finds people by last name or by last and first name, but is useless for first name alone. — DDIA p.106
+- f13: A standard B-tree or LSM-tree index cannot efficiently answer a two-dimensional range query such as restaurants inside a map rectangle: it can narrow latitude or longitude, but not both at once. — DDIA p.106
+- f14: Such queries can map a location to one number with a space-filling curve and use a regular B-tree, or more commonly use a spatial index such as an R-tree, as PostGIS does. — DDIA p.106
+- f15: A full-text search index lets you look up a keyword in a term dictionary and find the postings list of all document IDs that contain it. — DDIA p.421
+- f16: A B-tree with n keys has a height of O(log n), so even a very large tree needs only a few page references to find a key. — DDIA p.101
+- f17: In a relational database the query optimizer decides which indexes to use. Existing queries can use a suitable new index without being rewritten. — DDIA p.59

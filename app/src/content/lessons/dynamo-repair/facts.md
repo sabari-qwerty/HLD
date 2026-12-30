@@ -1,0 +1,28 @@
+# Dynamo repair: sloppy quorum, hinted handoff, read repair, Merkle-tree anti-entropy: facts
+- f1: A replica that comes back online after an outage is missing the writes made while it was down, so reading from it can return stale values. — DDIA p.194
+- f2: In a Dynamo-style store the client sends a read to several replicas in parallel, may get different answers, and uses a version number to decide which value is newer. — DDIA p.194
+- f3: Read repair: when a parallel read shows that one replica returned an older version, the client writes the newer value back to that replica; in DDIA's example (a user's profile picture URL) replica 3 returns version 6 while replicas 1 and 2 return version 7. — DDIA p.194
+- f4: Read repair works well for values that are read frequently, but on its own it does not guarantee that all replicas eventually converge. — UDS pp.122–123
+- f5: Without an anti-entropy process, values that are rarely read may be missing from some replicas and have reduced durability, because read repair runs only when the application reads a value. — DDIA p.195
+- f6: An anti-entropy process runs in the background, looks for differences between replicas and copies missing data; it copies writes in no particular order, and there may be a significant delay before data is copied. — DDIA p.195
+- f7: In a strict quorum over n home replicas, if w + r > n, the r read responders include at least one of the w replicas that acknowledged the write. DDIA's example uses n = 3, w = 2, r = 2. — DDIA pp.195, 199
+- f8: A network interruption can cut a client off from many database nodes; the nodes are alive, but to that client they might as well be dead, and fewer than w or r reachable nodes may remain. — DDIA p.199
+- f9: When a quorum cannot be reached, designers choose between returning errors and accepting writes on reachable nodes that are not among the n nodes where the value usually lives. — DDIA p.199
+- f10: A sloppy quorum still requires w and r successful responses, but they may come from nodes outside the value's n designated "home" nodes. — DDIA p.199
+- f11: Hinted handoff: once the network interruption is fixed, writes that a node accepted temporarily on behalf of another node are sent on to the appropriate home nodes. — DDIA p.199
+- f12: With a sloppy quorum, even when w + r > n a read of r nodes is not sure to see the latest value, because it may sit on nodes outside n until hinted handoff has completed; it only assures durability, meaning the data is stored on w nodes somewhere. — DDIA pp.199–200
+- f13: Sloppy quorums increase write availability: as long as any w nodes are available, the database can accept writes. — DDIA p.199
+- f14: In the strict quorum approach, reads and writes can be blocked after a failure; a sloppy quorum instead uses the first W healthy servers for writes and the first R healthy servers for reads on the hash ring, ignoring offline servers. — SDI1 p.101
+- f15: In SDI1's example, while server s2 is unavailable, server s3 handles its reads and writes temporarily, and hands the data back to s2 when s2 comes back online. — SDI1 p.101
+- f16: Hinted handoff is for temporary failures; for a replica that is permanently unavailable, an anti-entropy protocol compares data on replicas and updates each one to the newest version, using a Merkle tree to detect differences and transfer less data. — SDI1 p.102
+- f17: In a Merkle tree, every non-leaf node is labelled with the hash of its children's labels or values. — SDI1 p.102
+- f18: SDI1 builds a Merkle tree with four buckets for keys 1–12 and hashes upward from the buckets to one root. Its example detects a missing key. To detect a different value under an existing key, the hashes must also cover the stored contents. — SDI1 pp.102–103; UDS p.123
+- f19: To compare two Merkle trees, compare the root hashes first; equal roots mean the same data, otherwise compare the child hashes and walk down to find the out-of-sync buckets and sync only those. — SDI1 p.103
+- f20: With Merkle trees, the data that must be synchronized is proportional to the differences between two replicas, not to how much data they hold. — SDI1 p.103
+- f21: A possible real-world configuration is one million buckets for one billion keys, so each bucket holds 1,000 keys. — SDI1 p.103
+- f22: Replica synchronization runs continuously in the background on every replica and periodically talks to other replicas; replicas can exchange Merkle tree hashes using a gossip protocol. — UDS p.123
+- f23: A write sent to a replica might never arrive, in which case that replica will not converge however long it waits. — UDS p.122
+- f24: Sloppy quorums are optional in common Dynamo implementations: Riak enables them by default, while Cassandra and Voldemort disable them by default. — DDIA p.200
+- f25: In Dynamo-style databases, write conflicts can also arise during read repair or hinted handoff. — DDIA p.200
+- f26: Not every system implements both read repair and anti-entropy; DDIA notes Voldemort had no anti-entropy process. — DDIA p.195
+- f27: The replication scheme should ensure that eventually all the data is copied to every replica, including a node that comes back after being unavailable. — DDIA p.194

@@ -1,0 +1,19 @@
+# Stateless services & session storage: facts
+- f1: A stateful server remembers client data from one request to the next, while a stateless server keeps no state information. — SDI1 p.20
+- f2: When a user's session data lives on Server 1, a request routed to Server 2 fails authentication because Server 2 lacks that session data. — SDI1 p.20
+- f3: When a session exists only on one web server, requests that need that session must reach that server. — SDI1 p.20
+- f4: Sticky sessions in a load balancer can pin a client to one server, but they add overhead, make adding or removing servers harder, and make server failures harder to handle. — SDI1 p.20
+- f5: To scale the web tier horizontally, move session state out of the web servers. The book recommends shared persistent storage, such as a relational or NoSQL database, that every web server can read. — SDI1 p.20
+- f6: In a stateless architecture, any web server can take a user's request because the servers fetch state from a shared data store. — SDI1 p.21
+- f7: The book calls a stateless system simpler, more robust and more scalable than a stateful one. — SDI1 p.21
+- f8: Because HTTP is stateless, an application that uses sessions creates a session object with an ID, such as a cryptographically strong random number, and keeps it in an in-memory cache or an external data store. — UDS p.223
+- f9: The session ID goes back to the client in an HTTP cookie, the client includes it in later requests, and the application uses it to look up the session object. — UDS p.223
+- f10: After a successful login, the principal's ID and roles are stored in the session object and later read to decide whether to allow a request. — UDS p.223
+- f11: An application can be scaled out by adding servers behind a load balancer because its state has been pushed to dedicated services such as the database and a managed file store. — UDS p.187
+- f12: Scaling out a stateless application takes little effort if its dependencies can also scale, while scaling a stateful service is harder because it must replicate state and coordinate. — UDS p.187
+- f13: An L7 load balancer can use a cookie to map a session to one backend with consistent hashing, which lets servers cache session data in memory instead of fetching it on every request. — UDS pp.196–197
+- f14: Sticky sessions can create hotspots, because some sessions cost much more to handle than others. — UDS p.197
+- f15: When rate limiters keep independent state, a request can reach a limiter that lacks the client's data. The book recommends centralized storage such as Redis because sticky sessions are neither scalable nor flexible here. — SDI1 p.67
+- f16: Data in a cache server's memory is lost if the server restarts, so important data should be kept in persistent data stores. — SDI1 p.15
+- f17: Reaching an external cache needs a network call, so its latency is higher than a local cache's. — UDS p.213
+- f18: An external cache such as Redis can grow its throughput and size with partitioning and replication. — UDS p.212

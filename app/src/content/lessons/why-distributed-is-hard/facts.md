@@ -1,0 +1,29 @@
+# Why distributed is hard: facts
+- f1: In a distributed system some parts can break in unpredictable ways while the other parts keep working; this is called a partial failure. — DDIA p.289
+- f2: Partial failures are non-deterministic: an action that involves several nodes and the network may sometimes work and sometimes fail, and you may not even know whether it succeeded; this non-determinism is what makes distributed systems hard to work with. — DDIA p.289
+- f3: A common way for a supercomputer to handle a failed node is to stop the whole job and restart it from the last checkpoint, which turns a partial failure into a total failure, much like a kernel panic crashes a single machine. — DDIA p.289
+- f4: Online internet services must serve users with low latency at any time, so stopping the whole cluster for a repair is not acceptable, unlike offline batch jobs, which can be stopped and restarted with fairly low impact. — DDIA p.290
+- f5: In a system with thousands of nodes it is reasonable to assume that something is always broken, so an error-handling strategy of simply giving up would mean the system never works. — DDIA p.290
+- f6: In an asynchronous packet network, such as the internet or most datacenter networks, the network does not guarantee when a message will arrive or whether it will arrive at all. — DDIA p.292
+- f7: When a request gets no response, the request may have been lost or may still be queued, the remote node may have crashed or paused, or the node may have processed the request while the response was lost or delayed. — DDIA p.292
+- f8: The sender cannot tell these cases apart; the only thing it knows is that no response has arrived yet. — DDIA p.292
+- f9: The usual way to handle a missing response is a timeout, but when the timeout fires you still do not know whether the remote node received the request. — DDIA p.293
+- f10: A request that is still waiting in a queue somewhere may be delivered to the recipient even after the sender has given up on it. — DDIA p.293
+- f11: One study of a medium-sized datacenter found about 12 network faults per month; half cut off a single machine and half cut off a whole rack. — DDIA p.293
+- f12: A long timeout means a long wait before a node is declared dead, while a short timeout finds faults sooner but is more likely to declare a node dead when it was only briefly slow. — DDIA p.295
+- f13: Declaring a node dead too early moves its work onto other nodes and the network; on an already overloaded system this can make things worse and even cause a cascading failure. — DDIA p.295
+- f14: Asynchronous networks have unbounded delays: they try to deliver packets quickly, but there is no upper limit on how long a packet may take. — DDIA p.295
+- f15: Most of the variation in network packet delay comes from queueing, for example at a busy switch or in the operating system while all CPU cores are busy. — DDIA p.296
+- f16: A network call made without a timeout may never return, and calls that never return leak resources; timeouts detect connectivity faults and stop them from spreading between components. — UDS p.271
+- f17: Some HTTP clients have no timeout by default: the XMLHttpRequest default of zero means no timeout, and Python's requests library defaults to an infinite timeout. — UDS p.272
+- f18: As a rule of thumb, always set a timeout when making a network call. — UDS p.272
+- f19: A timeout can be based on a target false-timeout rate. To target 0.1% among requests that would eventually return a response, use the downstream service's 99.9th-percentile response time. — UDS p.273
+- f20: When the timeout fires, the client treats the server as unavailable and either returns an error or retries the request. — UDS p.79
+- f21: If the timeout is too short the client may wrongly decide the server is unavailable, and if it is too long the client wastes time waiting; the best the client can do is an educated guess, and it is not possible to build a perfect failure detector. — UDS p.79
+- f22: Even when TCP confirms a packet was delivered, the application may have crashed before handling it; only a positive response from the application itself shows the request succeeded. — DDIA p.295
+- f23: To make distributed systems work, we must accept partial failure and build fault tolerance into the software, building a reliable system from unreliable parts. — DDIA p.290
+- f24: If the handling of network faults is not defined and tested, arbitrarily bad things can happen, such as a cluster that stays deadlocked after the network recovers. — DDIA p.294
+- f25: Handling a network fault does not always mean tolerating it; on a fairly reliable network, showing users an error message during the problem can be a valid choice, as long as the system recovers. — DDIA p.294
+- f26: It can make sense to trigger network problems deliberately to test how the system responds. — DDIA p.294
+- f27: A node can be degraded rather than dead, for example a Gigabit network interface dropping to 1 kbit/s because of a driver bug, and such a limping node can be harder to handle than one that failed cleanly. — DDIA p.324
+- f28: Even a small system of only a few nodes needs to plan for partial failure, because sooner or later some part will become faulty. — DDIA p.290

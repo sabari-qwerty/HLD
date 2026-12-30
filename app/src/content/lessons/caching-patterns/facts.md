@@ -1,0 +1,32 @@
+# Caching patterns: facts
+- f1: Every page load can run one or more database calls, and calling the database repeatedly hurts application performance. — SDI1 p.15
+- f2: A cache is a fast storage layer that temporarily keeps responses from an origin, such as a data store, so later requests can be served from it. — UDS p.209
+- f3: A cache gives only best-effort guarantees because its state is disposable and can be rebuilt from the origin. — UDS p.209
+- f4: A cache is a classic derived data system: if it lacks the data, you can fall back to the underlying database, and lost derived data can be re-created from the source. — DDIA p.398
+- f5: The hit ratio is the share of requests served straight from the cache, and it should be high for the cache to be cost-effective. — UDS p.209
+- f6: The hit ratio is higher with fewer cachable objects, more repeated access to the same objects, and a larger cache. — UDS p.209
+- f7: A cache is worth considering when data is read frequently but modified infrequently. — SDI1 p.15
+- f8: With a side cache, the application gets an object-not-found reply from the cache, requests the object from the origin, and updates the cache itself. — UDS p.210
+- f9: With an inline cache, the application only talks to the cache, and the cache fetches missing objects from the origin on its behalf. — UDS p.210
+- f10: SDI1 describes the web server checking the cache, querying the database on a miss, storing the response in the cache and returning it, and calls this a read-through cache. — SDI1 p.15
+- f11: With an application-managed cache layer such as memcached, keeping the cache in sync with the main database is normally the application code's job. — DDIA pp.24–25
+- f12: With a write-through cache, the cache is updated at the same time as the origin; this is simpler on the server side, where a database and an in-memory cache can be updated in one transaction. — BM p.552
+- f13: A write-through cache can practically eliminate the window in which a client sees stale data. — BM p.552
+- f14: With a write-behind cache, the cache is updated first and the origin later, which makes writes faster but risks losing data if the cache is not durable. — BM pp.552–553
+- f15: Write-behind also blurs which copy is the source of truth. — BM p.553
+- f16: When a cache reaches capacity it evicts entries to make room, and least recently used (LRU) is a commonly used eviction policy. — UDS p.210
+- f17: SDI1 calls LRU the most popular eviction policy and names Least Frequently Used (LFU) and First In First Out (FIFO) as alternatives for other use cases. — SDI1 p.16
+- f18: Once an object has been cached longer than its TTL, it expires and can be evicted. A longer TTL can improve the hit ratio and increase the chance of serving stale data. — UDS p.210
+- f19: An expiration time that is too short reloads data from the database too often, and one that is too long lets data go stale. — SDI1 p.15
+- f20: Expiry can be deferred to the next request, and returning an expired object can be more resilient than an error when the origin is unavailable. — UDS p.210
+- f21: A periodic refresh pattern has the data plane read a full dump of settings in bulk on a schedule and refresh its local view, no matter how many settings changed. — UDS pp.288–289
+- f22: As a rule of thumb, the higher up the call stack caching happens, the more downstream resources it saves; client-side HTTP caching is the highest example. — UDS p.209
+- f23: Autocomplete suggestions in many applications may change little over short periods, so a browser can cache them. The Google response shown sets Cache-Control private, max-age=3600 (one hour). — SDI1 pp.214–215
+- f24: A local in-process cache is the simplest kind, but each client's copy is independent, so objects are duplicated and two clients can see different versions. — UDS pp.211–212
+- f25: An external cache such as Redis or Memcached is shared by clients, keeps one version of each object (if not replicated), and costs a network call plus another service to run. — UDS pp.212–213
+- f26: A disk-based database may never need to read from disk if there is enough memory, because the operating system caches recently used disk blocks in memory. — DDIA p.108
+- f27: SDI1's news feed design splits its cache tier into five layers: news feed IDs, content, social graph, actions, and counters. — SDI1 p.175
+- f28: Caching is an optimization: the system has to survive without the cache, at the cost of being slower. — UDS p.214
+- f29: Cached data lives in volatile memory, so a cache server is not ideal for persisting data. — SDI1 p.15
+- f30: The more caches sit between a client and the source of fresh data, the staler the data can be and the harder its freshness is to reason about. — BM p.553
+- f31: A separate cache tier is much faster than the database and brings better performance, lower database load, and the ability to scale the cache tier independently. — SDI1 p.15

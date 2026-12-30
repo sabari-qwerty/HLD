@@ -1,0 +1,19 @@
+# Hot partitions & the celebrity problem: facts
+- f1: Hashing the key reduces hot spots but cannot remove them: if all reads and writes are for the same key, every request still goes to the same partition. — DDIA pp.218–219
+- f2: A celebrity with millions of followers can cause a storm of activity, a large volume of writes to one key (such as the celebrity's user ID or the ID of the post being commented on), and hashing does not help because identical IDs hash the same. — DDIA p.219
+- f3: The celebrity problem, also called the hotspot key problem, is excessive access to one shard that can overload its server; if several celebrities' data end up on the same shard, that shard is overwhelmed with reads. — SDI1 p.30
+- f4: One fix SDI1 suggests is to give each celebrity their own shard, and a shard may even need to be partitioned further. — SDI1 p.30
+- f5: Most data systems cannot compensate automatically for such a highly skewed workload, so reducing the skew is the application's job. — DDIA p.219
+- f6: For a known hot key, a simple technique is to add a random number to the start or end of the key; a two-digit random number splits the writes evenly across 100 keys, which can live on different partitions. — DDIA p.219
+- f7: After splitting a key, every read must fetch all 100 keys and combine them, and you need bookkeeping to track which keys are split, since splitting is only worth it for the few hot keys. — DDIA p.219
+- f8: Fan-out is the process of delivering a post to all friends; the two models are fan-out on write (push) and fan-out on read (pull). — SDI1 p.172
+- f9: With fan-out on write, the feed is pre-computed at write time and the post is delivered to friends' caches right after publishing, so fetching the feed is fast. — SDI1 p.172
+- f10: With fan-out on write, a user with many friends makes fetching the friend list and generating all their feeds slow (the hotkey problem), and pre-computing feeds for inactive users wastes resources. — SDI1 p.172
+- f11: With fan-out on read, the feed is built on demand when a user loads the home page; this avoids the write-time fan-out hotkey problem and precomputation for inactive users, but building the feed on demand makes reads slower. — SDI1 p.172
+- f12: SDI1's hybrid uses push for most users and lets followers pull content on demand from celebrities or users with many followers, to avoid system overload. — SDI1 p.172
+- f13: In Twitter's November 2012 data, posting averaged 4.6k requests/sec (over 12k at peak) while home timeline reads were 300k requests/sec. — DDIA p.31
+- f14: Fanning each tweet out to followers' timeline caches turned 4.6k tweets/sec into 345k writes/sec, since a tweet reaches about 75 followers on average, but some users have over 30 million followers, so one tweet can mean over 30 million timeline writes. — DDIA pp.32–33
+- f15: DDIA describes Twitter moving to a hybrid: most tweets are still fanned out when posted, but tweets from a small number of users with very many followers are fetched when the timeline is read and merged in, which gives consistently good performance. — DDIA p.33
+- f16: Twitter's first version merged followees' tweets at read time but struggled with the load of home timeline queries, so it switched to fanning tweets out at write time, because tweets are posted at a rate almost two orders of magnitude lower than timelines are read. — DDIA p.32
+- f17: In batch jobs, a celebrity’s disproportionately active record is a "linchpin object"; collecting all activity related to it in one reducer can cause skew, and later jobs must wait for that slowest reducer. — DDIA p.417
+- f18: To handle a skewed key when grouping, a first stage can send its records to random reducers that each produce a compact partial result, and a second stage combines those into one value per key. — DDIA p.418

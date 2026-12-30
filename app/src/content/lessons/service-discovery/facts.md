@@ -1,0 +1,22 @@
+# Service discovery: facts
+- f1: Service discovery is the problem of finding which IP address you need to connect to in order to reach a particular service. — DDIA p.384
+- f2: In cloud data centers, virtual machines continually come and go, so you often don't know your services' IP addresses ahead of time. — DDIA p.384
+- f3: Any piece of software reachable over a network has the service discovery problem, especially if it runs redundantly on multiple machines. — DDIA p.227
+- f4: Service discovery is the mechanism a load balancer uses to find the pool of servers it can route requests to. — UDS p.190
+- f5: A naive implementation is a static configuration file listing every server's IP address, which is painful to manage and keep up to date. — UDS p.190
+- f6: A more flexible solution is a fault-tolerant coordination service such as etcd or ZooKeeper that manages the list of servers. — UDS p.190
+- f7: When a new server comes online, it registers itself with the coordination service with a TTL; when it unregisters, or its TTL expires because it did not renew, it is removed from the pool. — UDS p.190
+- f8: Services can be configured to register their network endpoint in a service registry when they start up, where other services can then find them. — DDIA p.384
+- f9: ZooKeeper, etcd and Consul are often used for service discovery. — DDIA p.384
+- f10: Adding and removing servers dynamically from the load balancer's pool is key to how cloud providers implement autoscaling. — UDS p.190
+- f11: Other components, such as a routing tier, can subscribe to ZooKeeper; when a node is added or removed, ZooKeeper notifies them so they keep their routing information up to date. — DDIA p.228
+- f12: In partition-aware routing, the component making routing decisions has to learn about changes to partition ownership. If participants disagree about which node owns a partition, requests can go to the wrong node. — DDIA p.228
+- f13: Cassandra and Riak avoid an external coordination service by having nodes spread cluster changes with a gossip protocol, which puts more complexity in the database nodes. — DDIA p.229
+- f14: When addresses do not change quickly, it is often sufficient to use DNS to find the machines to connect to. — DDIA p.229
+- f15: DNS is the traditional way to look up a service's IP address; it uses multiple layers of caching, its reads can be a little stale, and being reliably available matters more than being perfectly fresh. — DDIA p.384
+- f16: Every DNS record has a TTL; a long TTL means clients see changes late, while a short TTL adds load on name servers and makes clients resolve more often. — UDS p.51
+- f17: ZooKeeper runs on a fixed number of nodes (usually 3 or 5) and is meant for slow-changing data, not for application state that changes thousands of times per second. — DDIA p.384
+- f18: In the chat system design, service discovery recommends the best chat server for a client based on criteria such as location and server capacity; ZooKeeper registers all available chat servers. — SDI1 p.190
+- f19: In the chat login flow, a load balancer forwards the login request to the API servers. After authentication, service discovery picks chat server 2 in the example. Its connection information is returned to the client, which connects over WebSocket. — SDI1 p.190
+- f20: If a chat server goes offline, service discovery (ZooKeeper) gives clients a new chat server to connect to. — SDI1 p.198
+- f21: In microservices, an API layer is often used to host service discovery, and architects often include service discovery in the service mesh. — FoSA p.214

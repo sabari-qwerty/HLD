@@ -1,0 +1,28 @@
+# Tries & top-K prefix search: facts
+
+- f1: Autocomplete (typeahead) shows matches for the search term as the user types; the design question is to return the top k most searched queries. — SDI1 p.200
+- f2: The design matches only at the start of a query, returns 5 suggestions ranked by historical query frequency, and supports no spell check. — SDI1 p.201
+- f3: The client sends a request for every character typed; typing "dinner" sends six requests, from q=d to q=dinner. — SDI1 pp.201–202
+- f4: Suggestions must return within 100 milliseconds, citing Facebook's autocomplete system, or the box stutters. — SDI1 p.201
+- f5: With 10 million DAU, 10 searches each per day and 20 requests per search, the estimate is about 24,000 QPS on average and about 48,000 at peak. — SDI1 pp.201–202
+- f6: The high-level design keeps a frequency table that stores each query string and the number of times it was searched. — SDI1 p.203
+- f7: For the prefix "tw", Figure 13-4 matches the prefix, orders by descending frequency and limits to 5. Figure 13-3 returns twitter, twitch, twilight, twin peak and twitch prime. — SDI1 p.204
+- f8: The SQL approach is acceptable for a small dataset, but for a large one, accessing the database becomes a bottleneck. — SDI1 p.205
+- f9: Fetching the top 5 queries from a relational database is inefficient, so a trie (prefix tree) is used instead. — SDI1 p.206
+- f10: A trie (pronounced "try") is a tree-like structure for compactly storing strings; the name comes from "retrieval". — SDI1 p.206
+- f11: In a trie the root represents the empty string, each node stores a character, and each node represents a word or a prefix. — SDI1 p.206
+- f12: To sort by popularity, the trie stores frequency information in its nodes. — SDI1 p.207
+- f13: The basic top-k algorithm finds the prefix node in O(p), visits its subtree in O(v) for v visited nodes, and sorts m matching queries in O(m log m). For "tr" and k = 2 it returns true: 35 and try: 29. — SDI1 p.208
+- f14: The basic algorithm is too slow because in the worst case it must traverse the entire trie. — SDI1 p.209
+- f15: Users rarely type long queries, so capping the prefix length (for example 50) makes finding the prefix node O(1). — SDI1 p.209
+- f16: Caching the top k queries (here 5) at every node avoids traversing the trie; it uses much more space, a trade worth making for fast responses; for example, node "be" stores [best: 35, bet: 29, bee: 20, be: 15, beer: 10]. — SDI1 p.209
+- f17: With a fixed prefix-length cap and a fixed number of cached suggestions, finding the prefix node and returning its list each take O(1). — SDI1 pp.209–210
+- f18: Updating the trie on every query is impractical: billions of queries a day would slow the query service, and top suggestions change little once built. — SDI1 p.210
+- f19: Aggregators summarise raw query logs; real-time apps like Twitter aggregate over shorter intervals, while the book's design rebuilds the trie weekly. — SDI1 p.211
+- f20: Workers build the trie and store it in Trie DB. Trie Cache keeps a snapshot in memory for API reads. A key-value store can map each prefix to its node's data. — SDI1 pp.212, 214
+- f21: Tries are commonly used for autocomplete and predictive text dictionaries. — Wikipedia: Trie
+- f22: Sharding by first letter (for example a–m and n–z) is uneven, because many more words start with c than with x. — SDI1 p.216
+- f23: A shard map manager uses historical data to split shards, for example one shard for s and one for u to z if their query counts are similar. — SDI1 p.217
+- f24: Updating a single trie node is slow because its ancestors up to the root also store top queries and must be updated; the book avoids it unless the trie is small and prefers replacing the old trie with a newly built one. Figure 13-13 shows beer changing from 10 to 30, with the cached value updated on the node and its ancestors. — SDI1 p.215
+- f25: A filter layer in front of the Trie Cache removes unwanted suggestions, which are later deleted from the data so the next build excludes them. — SDI1 p.216
+- f26: Suggestions can be cached in the browser; Google caches them for 1 hour with Cache-Control private, max-age=3600. — SDI1 pp.214–215

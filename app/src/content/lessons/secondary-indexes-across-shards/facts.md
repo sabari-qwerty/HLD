@@ -1,0 +1,22 @@
+# Secondary indexes across shards: facts
+- f1: Secondary indexes do not map neatly to partitions; the two main approaches are document-based and term-based partitioning of the index. — DDIA p.220
+- f2: In the used-car example, each listing has a document ID and the database is partitioned by that ID, for example IDs 0 to 499 in partition 0 and 500 to 999 in partition 1. — DDIA p.220
+- f3: To let users filter cars by color and make, the site needs a secondary index on those fields; once the index is declared, the database keeps it updated, for example adding a new red car to the entry color:red. — DDIA p.220
+- f4: Building your own value-to-ID index in application code on a key-value store is risky, because race conditions and writes that only partly succeed can easily leave the index out of sync with the data. — DDIA p.220
+- f5: In a document-partitioned index each partition keeps its own secondary index covering only its own documents, so a write only touches the partition that holds the document ID; this is also called a local index. — DDIA p.221
+- f6: Cars of one color can live in any partition (red cars appear in both partitions in the example), so a search for red cars must be sent to all partitions and the results combined; this is called scatter/gather. — DDIA p.221
+- f7: Scatter/gather can make secondary-index reads quite expensive, and even when the partitions are queried in parallel it is prone to tail latency amplification. — DDIA p.221
+- f8: MongoDB, Riak, Cassandra, Elasticsearch, SolrCloud and VoltDB all use document-partitioned secondary indexes. — DDIA p.221
+- f9: Most database vendors recommend choosing the partitioning so that secondary-index queries are served by a single partition, but that is not always possible, especially when one query uses several secondary indexes such as color and make. — DDIA p.221
+- f10: A global index covers data from all partitions, but keeping it on one node would likely make that node a bottleneck and defeat the purpose of partitioning, so the global index must itself be partitioned, possibly differently from the primary key. — DDIA p.222
+- f11: In term-based partitioning the term being searched for, such as color:red, decides which index partition holds the entry; in the example colors starting with a to r are in index partition 0 and s to z in partition 1, and the make index is split between f and h. — DDIA p.222
+- f12: The index can be partitioned by the term itself, which helps range scans such as on asking price, or by a hash of the term, which spreads load more evenly. — DDIA p.222
+- f13: With a global (term-partitioned) index a client only needs to ask the partition that contains the term, instead of doing scatter/gather over all partitions. — DDIA p.222
+- f14: With a global index, writes are slower and more complicated, because writing one document may update several index partitions, possibly on different nodes. — DDIA p.222
+- f15: Keeping a term-partitioned index always up to date would require a distributed transaction across all partitions a write affects, which not every database supports. — DDIA p.222
+- f16: In practice, updates to global secondary indexes are often asynchronous, so a read soon after a write may not see it yet; DynamoDB states its global secondary indexes normally update within a fraction of a second but can lag longer when the infrastructure has faults. — DDIA p.222
+- f17: Riak's search feature and Oracle's data warehouse, which lets you choose local or global indexing, also use global term-partitioned indexes. — DDIA p.222
+- f18: In summary, a document-partitioned index updates one partition per write but needs scatter/gather when the search does not identify a data partition. With a term-partitioned index, a write may update several index partitions, and a single-term lookup can be served from one index partition. — DDIA pp.221–222, 231
+- f19: In Figure 6-4, partition 0 holds cars 191 (red Honda), 214 (black Dodge) and 306 (red Ford), and partition 1 holds cars 515 (silver Ford), 768 (red Volvo) and 893 (silver Audi). — DDIA p.220
+- f20: In Figure 6-5, index partition 0 holds color:red with cars 191, 306 and 768 and make:Ford with cars 306 and 515, while index partition 1 holds color:silver with cars 515 and 893. — DDIA p.221
+- f21: When one user request makes several backend calls in parallel, it still waits for the slowest call, and the more calls it needs, the more likely one of them is slow. — DDIA p.36

@@ -1,0 +1,34 @@
+# Unique ID generation: facts
+- f1: A first idea is a primary key with auto_increment in a traditional database, but that does not work in a distributed environment, because one database server is not large enough and generating unique IDs across several databases with minimal delay is hard. — SDI1 p.110
+- f2: The chapter's requirements are: IDs are unique, numeric only, fit in 64 bits, are ordered by date, and the system can generate over 10,000 unique IDs per second. — SDI1 p.111
+- f3: IDs should increase with time but not necessarily by 1; IDs created in the evening are larger than those created that morning. — SDI1 p.111
+- f4: The options considered are multi-master replication, UUID, ticket server, and the Twitter snowflake approach. — SDI1 p.112
+- f5: Multi-master replication steps each database's auto_increment by k, the number of servers. In Figure 7-2 one server generates 1, 3, 5, … and the other 2, 4, 6, …. This lets ID generation scale with the number of databases. — SDI1 p.112
+- f6: Multi-master replication is hard to scale across data centers, its IDs do not go up with time across servers, and it does not scale well when a server is added or removed. — SDI1 p.112
+- f7: A UUID is a 128-bit number with a very low chance of collision, and UUIDs can be generated independently on each server without coordination. — SDI1 p.112
+- f8: The book quotes Wikipedia: only after generating 1 billion UUIDs per second for about 100 years would the chance of a single duplicate reach 50%. — SDI1 p.112
+- f9: In the UUID design each web server has its own ID generator; this is simple, needs no synchronization, and scales with the web servers. — SDI1 p.113
+- f10: The random UUIDs in this design are 128 bits, do not sort by creation time, and can contain letters in their hexadecimal representation. — SDI1 pp.112–113, DDIA p.356
+- f11: A ticket server, developed at Flickr, uses a centralized auto_increment in a single database server to hand out IDs; it gives numeric IDs and is easy to implement for small to medium-scale applications. — SDI1 p.113
+- f12: A single ticket server is a single point of failure; adding more ticket servers avoids that but brings new problems such as data synchronization. — SDI1 p.114
+- f13: The snowflake approach divides a 64-bit ID into sections: 1 sign bit (always 0), 41 bits of timestamp in milliseconds since an epoch, 5 bits of datacenter ID, 5 bits of machine ID, and 12 bits of sequence number. — SDI1 p.114
+- f14: 5 bits allow 32 datacenters and 5 bits allow 32 machines per datacenter. — SDI1 p.114
+- f15: The sequence number increments by 1 for each ID made on that machine and resets to 0 every millisecond. — SDI1 p.114
+- f16: Twitter's default snowflake epoch is 1288834974657 ms, which is Nov 04, 2010, 01:42:54 UTC. — SDI1 p.114
+- f17: Datacenter and machine IDs are chosen at startup and generally fixed; changing them needs careful review because an accidental change can cause ID conflicts. Timestamp and sequence are produced while the generator runs. — SDI1 p.115
+- f18: The timestamp is the highest 41-bit field below the sign bit, so IDs with larger encoded timestamps sort later. Across machines, timestamp order only approximates creation order. — SDI1 pp.114–115, DDIA p.308
+- f19: 41 bits can hold up to 2^41 − 1 = 2199023255551 ms, about 69 years; a custom epoch close to today delays overflow, and after that a new epoch or migration is needed. — SDI1 p.116
+- f20: The 12-bit sequence gives 4096 values, so in theory one machine can make up to 4096 new IDs per millisecond; the field is 0 unless more than one ID is made in the same millisecond on that server. — SDI1 p.116
+- f21: The chapter settles on snowflake because it supports all the use cases and scales in a distributed environment. — SDI1 p.117
+- f22: The design assumes ID servers share the same clock, which may not hold across cores or machines; Network Time Protocol is the most popular solution. — SDI1 p.117
+- f23: Section lengths can be tuned, for example fewer sequence bits and more timestamp bits for low-concurrency, long-lived applications; and because the ID generator is mission-critical, it must be highly available. — SDI1 p.117
+- f24: A URL shortener asks a unique ID generator for a new ID for each new long URL, converts it to a short URL with base 62, and stores the ID, short URL and long URL in a new row. — SDI1 p.128
+- f25: On a single-node database a simple counter is enough for transaction IDs, but a global monotonically increasing ID across partitions and datacenters needs coordination and becomes a bottleneck with many small, rapid transactions. — DDIA p.308
+- f26: Distributed generators such as Twitter's Snowflake make approximately monotonically increasing unique IDs in a scalable way, but usually cannot guarantee an ordering consistent with causality. — DDIA p.308
+- f27: Non-causal sequence generators include having each node generate its own numbers (for example odd on one node and even on the other, or reserving bits for a node ID), attaching a physical-clock timestamp, or pre-allocating blocks such as 1–1,000 for node A and 1,001–2,000 for node B. — DDIA p.357
+- f28: These generators are faster and more scalable than sending every operation through one leader's counter, but their numbers are not consistent with causality. — DDIA p.357
+- f29: Physical-clock timestamps are subject to clock skew, so an operation that happened later can get a lower timestamp. — DDIA p.358
+- f30: Comparing random UUIDs gives a valid total order, but it tells you nothing about which operation actually happened first. — DDIA p.356
+- f31: One way to resolve write conflicts is to give each write a unique ID (such as a timestamp, a long random number or a UUID) and keep the write with the highest ID; with timestamps this is last write wins, which is popular but dangerously prone to data loss. — DDIA p.188
+- f32: Nodes may process different numbers of operations per second, so one node's counter can lag behind another's, and you cannot tell from two such numbers which operation came first. — DDIA p.357
+- f33: With single-leader replication, the leader can increment a counter for each operation, giving sequence numbers that are consistent with causality. — DDIA pp.356–357
